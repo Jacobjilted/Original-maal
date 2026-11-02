@@ -1,0 +1,6 @@
+{
+  "name": "Verve Market",
+  "description": "Complete full-stack multi-category eCommerce platform featuring a flagship storefront, visual Tiptap CMS, role-protected Admin Console, and Customer Portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

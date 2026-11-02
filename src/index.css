@@ -1,0 +1,254 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-maal-ice: #D6E6F2;
+  --color-maal-lavender: #C8ABE6;
+  --color-maal-sky: #6EB8E1;
+  --color-maal-white: #FFFFFF;
+  --color-maal-ink: #132235;
+  --color-maal-sky-deep: #1B6B99;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #FFFFFF;
+    color: #132235;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Marquee announcement ticker animation (compositor-only transform) */
+@keyframes maal-marquee {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-maal-marquee,
+.animate-verve-marquee {
+  display: flex;
+  width: max-content;
+  animation: maal-marquee 32s linear infinite;
+}
+
+.animate-maal-marquee:hover,
+.animate-verve-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-maal-marquee,
+  .animate-verve-marquee {
+    animation: none;
+  }
+}
+
+/* Rich Tiptap Visual CMS & Public Blog Editorial Typography */
+.maal-prose,
+.verve-prose {
+  color: #1e293b;
+  line-height: 1.75;
+  font-size: 1rem;
+}
+
+.maal-prose h1,
+.verve-prose h1 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: #132235;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.2;
+}
+
+.maal-prose h2,
+.verve-prose h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #132235;
+  margin-top: 1.5rem;
+  margin-bottom: 0.65rem;
+  line-height: 1.3;
+}
+
+.maal-prose h3,
+.verve-prose h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #132235;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.maal-prose h4,
+.verve-prose h4 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #132235;
+  margin-top: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.maal-prose p,
+.verve-prose p {
+  margin-bottom: 1rem;
+}
+
+.maal-prose ul,
+.verve-prose ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.maal-prose ol,
+.verve-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.maal-prose blockquote,
+.verve-prose blockquote {
+  background-color: #D6E6F2;
+  border-left: 4px solid #C8ABE6;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  font-style: italic;
+  color: #132235;
+  margin: 1.25rem 0;
+}
+
+.maal-prose pre,
+.verve-prose pre {
+  background-color: #132235;
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+}
+
+.maal-prose code,
+.verve-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background-color: #D6E6F2;
+  color: #132235;
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.25rem;
+}
+
+.maal-prose pre code,
+.verve-prose pre code {
+  background-color: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.maal-prose a,
+.verve-prose a {
+  color: #1B6B99;
+  text-decoration: underline;
+  text-decoration-color: #6EB8E1;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.maal-prose img,
+.verve-prose img {
+  border-radius: 0.75rem;
+  max-width: 100%;
+  height: auto;
+  margin: 1.25rem auto;
+}
+
+.maal-prose figure,
+.verve-prose figure {
+  margin: 1.5rem 0;
+}
+
+.maal-prose figcaption,
+.verve-prose figcaption {
+  text-align: center;
+  font-size: 0.8125rem;
+  color: #475569;
+  margin-top: 0.5rem;
+}
+
+.maal-prose table,
+.verve-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.925rem;
+}
+
+.maal-prose th,
+.maal-prose td,
+.verve-prose th,
+.verve-prose td {
+  border: 1px solid #b8d2e6;
+  padding: 0.625rem 0.875rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.maal-prose th,
+.verve-prose th {
+  background-color: #D6E6F2;
+  font-weight: 600;
+  color: #132235;
+}
+
+.maal-prose iframe,
+.verve-prose iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.ProseMirror:focus {
+  outline: none;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  color: #64748b;
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Printable Invoice Clean Formatting */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}
