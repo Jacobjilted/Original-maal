@@ -440,15 +440,6 @@ export function StorefrontLayout() {
         <div className="border-t border-[#6EB8E1]/30 py-5 px-4 sm:px-6 lg:px-8 bg-[#FFFFFF]/55">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs text-slate-600">
             <p>© {new Date().getFullYear()} {settings.storeName} Inc. All rights reserved.</p>
-            <div className="flex items-center gap-4">
-              <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="hover:text-[#132235]">
-                XML Sitemap
-              </a>
-              <span aria-hidden="true">·</span>
-              <a href="/robots.txt" target="_blank" rel="noopener noreferrer" className="hover:text-[#132235]">
-                Robots.txt
-              </a>
-            </div>
           </div>
         </div>
       </footer>

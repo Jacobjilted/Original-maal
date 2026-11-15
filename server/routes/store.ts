@@ -282,7 +282,12 @@ storeRouter.get('/products', (req, res) => {
     } else if (sort === 'rating') {
       items.sort((a, b) => b.ratingAvg - a.ratingAvg || b.reviewCount - a.reviewCount);
     } else {
-      items.sort((a, b) => b.soldCount - a.soldCount || Number(b.isFeatured) - Number(a.isFeatured));
+      items.sort(
+        (a, b) =>
+          Number(a.isDemo) - Number(b.isDemo) ||
+          b.soldCount - a.soldCount ||
+          Number(b.isFeatured) - Number(a.isFeatured)
+      );
     }
 
     const total = items.length;

@@ -853,7 +853,7 @@ export function OrderConfirmationPage() {
 // ============================================================================
 export function PublicTrackOrderPage() {
   const { settings, notify } = useStore();
-  const [orderInput, setOrderInput] = useState('VM-20261029-4108');
+  const [orderInput, setOrderInput] = useState('');
   const [result, setResult] = useState<any>(null);
   const [searching, setSearching] = useState(false);
 
@@ -872,11 +872,6 @@ export function PublicTrackOrderPage() {
     }
   };
 
-  useEffect(() => {
-    handleTrack();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
       <SEOHead title={`Live Order Tracking — ${settings.storeName}`} />
@@ -885,7 +880,7 @@ export function PublicTrackOrderPage() {
         <p className="text-xs font-semibold text-[#1B6B99]">Real-Time Fulfillment Tracking</p>
         <h1 className="font-display text-3xl font-bold text-[#132235]">Track Your Order</h1>
         <p className="text-sm text-[#132235]/75">
-          Enter your order number (for example <code className="font-mono text-xs bg-[#D6E6F2] text-[#132235] px-1.5 py-0.5 rounded">VM-20261029-4108</code>) to inspect live packing, carrier checkpoints, and estimated remaining delivery days.
+          Enter your order number from your confirmation receipt to view live packing, carrier checkpoints, and estimated delivery timeframes.
         </p>
 
         <form onSubmit={handleTrack} className="flex items-center gap-2 pt-2">

@@ -1,10 +1,21 @@
 import { db } from './database.ts';
-import { hashPassword, newId } from '../utils/security.ts';
+import { hashPassword, newId, verifyPassword } from '../utils/security.ts';
+
+const STAFF_INITIAL_CREDENTIALS = {
+  superAdmin: 'Om#Sup3rAdm!9472xQ',
+  storeManager: 'Om#St0reMgr!6835vK',
+  contentManager: 'Om#CmsEd1t0r!5294pN',
+  customerSupport: 'Om#Supp0rtSp!8316zR',
+  sampleCustomer: 'Om#CustDemo!7194mW',
+} as const;
 
 const IMG = {
   airpods: '/src/assets/images/hero_original_airpods_1793530181935.jpg',
   cables: '/src/assets/images/hero_original_cables_1793530183618.jpg',
   adapter: '/src/assets/images/hero_original_adapter_1793530184909.jpg',
+  toockiAdapterMain: '/src/assets/images/toocki_gan33w_studio_main_1793787319789.jpg',
+  toockiAdapterPorts: '/src/assets/images/toocki_gan33w_upright_top_ports_1793787796162.jpg',
+  toockiAdapterPouch: '/src/assets/images/toocki_gan33w_pouch_top_ports_1793787796046.jpg',
   powerbank: '/src/assets/images/hero_original_powerbank_1793530186132.jpg',
   speaker: '/src/assets/images/hero_original_speaker_1793530186138.jpg',
   headphonesPortrait: '/src/assets/images/hero_audio_portrait_1793529659037.jpg',
@@ -846,6 +857,222 @@ function seedOriginalMaalTechCatalog(actors: CatalogSeedActors): void {
     `INSERT INTO notifications (id, recipient_user_id, audience, type, title, body, link_url, channels_dispatched, is_read)
      VALUES (?, NULL, 'admin', 'low_stock', 'Low Stock Alert — 2 Original SKUs Below Threshold', 'Original Bluetooth Headphones Soft Lavender (3 left) and 45W Dual USB-C Adapter (4 left) are below restock threshold.', '/admin/inventory', '{"in_app":"delivered"}', 0)`
   ).run(newId());
+
+  // 9. Ensure Merchant's Toocki Original Fast-Charge Power Adapter (Price: 3000)
+  ensureToockiAdapterProduct({ adminId, contentId });
+}
+
+function ensureToockiAdapterProduct(actors: { adminId: string | null; contentId: string | null }): void {
+  const toockiTitle = 'Toocki Original GaN 33W Digital Display Adapter';
+  const toockiShortDesc =
+    '100% genuine white Toocki GaN 33W fast-charging wall adapter with live LED digital wattage display (33W PD), dual USB-A (20W Max) + Type-C (30W Max) ports, 4.88mm KR 2-pin plug, and sealed Toocki retail pouch.';
+  const toockiDescription = `<p>Charge smarter and faster with the <strong>Toocki Original GaN 33W Digital Display Power Adapter</strong> (<em>Designed by Toocki — Shenzhen Toocki Network Technology Co., Ltd.</em>). Engineered with next-generation Gallium Nitride (GaN) semiconductors inside an elongated diamond-textured pure-white shell with a champagne-bronze mirror faceplate, it delivers cool, high-efficiency power with live wattage visibility.</p>
+    <ul>
+      <li><strong>Real-Time LED Digital Wattage Display:</strong> Integrated glowing <code>33W PD</code> digital readout on the lower mirror faceplate lets you verify live fast-charging wattage and Power Delivery status at a glance.</li>
+      <li><strong>GaN 33W Dual-Port Fast Output:</strong> Features an orange-tongued <strong>Type-C port (30W Max. PD)</strong> and <strong>USB-A port (20W Max. QC)</strong> to fast-charge iPhones, Samsung Galaxy, Android flagships, iPads, AirPods, and power banks.</li>
+      <li><strong>Snug-Fit 4.88mm KR 2-Pin Plug:</strong> Precision 4.88mm round pins ensure a firm, non-slip connection in wall sockets with universal AC 100–240V surge and thermal protection.</li>
+      <li><strong>100% Authentic Sealed Packaging:</strong> Ships factory-sealed in the original frosted-white &amp; orange Toocki retail zipper pouch with RoHS &amp; CE safety compliance.</li>
+    </ul>`;
+
+  const toockiSpecsJson = JSON.stringify([
+    { label: 'Brand', value: 'Toocki (Shenzhen Toocki Network Technology Co., Ltd.)' },
+    { label: 'Architecture & Total Power', value: 'GaN (Gallium Nitride) 33W Smart Fast Charger' },
+    { label: 'Type-C Output', value: '30W Max. Power Delivery (PD 3.0 / PPS)' },
+    { label: 'USB-A Output', value: '20W Max. Quick Charge (QC 3.0 / SCP / FCP)' },
+    { label: 'Digital Display', value: 'Built-In Real-Time LED Wattage & PD Readout (33W PD)' },
+    { label: 'Plug Standard', value: 'KR 2-Pin Round Plug (4.88mm Snug-Fit Pins, AC 100–240V)' },
+    { label: 'Design & Packaging', value: 'White Diamond-Grip Body, Champagne Mirror Faceplate & Sealed Toocki Pouch' },
+  ]);
+
+  const toockiTagsJson = JSON.stringify(['100% Original', 'Toocki', 'GaN 33W', 'Digital Display', 'Fast Charge PD']);
+  const toockiSeoTitle = 'Toocki Original GaN 33W Digital Display Adapter | Original Maal';
+  const toockiMetaDesc =
+    'Shop the 100% genuine white Toocki GaN 33W Digital Display Fast-Charge Adapter (Type-C 30W Max + USB-A 20W Max, KR 4.88mm Plug) at Original Maal.';
+
+  const seedToockiImagesAndMedia = (productId: string) => {
+    const insertImg = db.prepare(
+      `INSERT INTO product_images (id, product_id, url, alt_text, is_featured, sort_order) VALUES (?, ?, ?, ?, ?, ?)`
+    );
+    insertImg.run(
+      newId(),
+      productId,
+      IMG.toockiAdapterMain,
+      'White Toocki Original GaN 33W Digital Display Fast-Charge Power Adapter on pastel icy-blue studio pedestal',
+      1,
+      0
+    );
+    insertImg.run(
+      newId(),
+      productId,
+      IMG.toockiAdapterPorts,
+      'Upright close-up of white Toocki GaN 33W Adapter showing USB-A port, Type-C port, and glowing 33W PD LED digital display',
+      0,
+      1
+    );
+    insertImg.run(
+      newId(),
+      productId,
+      IMG.toockiAdapterPouch,
+      'White Toocki GaN 33W Digital Display Power Adapter alongside authentic Toocki white and orange retail zipper pouch',
+      0,
+      2
+    );
+
+    const insertMedia = db.prepare(
+      `INSERT INTO media_library (id, file_name, file_url, storage_path, mime_type, size_bytes, alt_text, caption, uploaded_by)
+       VALUES (?, ?, ?, 'merchant:toocki', 'image/jpeg', 265000, ?, ?, ?)`
+    );
+    insertMedia.run(
+      newId(),
+      'toocki_gan33w_studio_main.jpg',
+      IMG.toockiAdapterMain,
+      'White Toocki GaN 33W Digital Display Power Adapter studio shot',
+      'Toocki GaN 33W Adapter — Main Studio View',
+      actors.contentId || actors.adminId
+    );
+    insertMedia.run(
+      newId(),
+      'toocki_gan33w_upright_top_ports.jpg',
+      IMG.toockiAdapterPorts,
+      'White Toocki GaN 33W Adapter standing upright with USB-A, Type-C, and 33W PD LED display on top',
+      'Toocki GaN 33W Adapter — Upright Top-Port & LED Display View',
+      actors.contentId || actors.adminId
+    );
+    insertMedia.run(
+      newId(),
+      'toocki_gan33w_pouch_top_ports.jpg',
+      IMG.toockiAdapterPouch,
+      'White Toocki GaN 33W Digital Display Adapter (top ports) beside sealed retail pouch',
+      'Toocki GaN 33W Adapter — Retail Pouch Presentation',
+      actors.contentId || actors.adminId
+    );
+  };
+
+  const existing = db
+    .prepare(`SELECT id, og_image_url FROM products WHERE slug = 'toocki-fast-charge-adapter' LIMIT 1`)
+    .get() as { id: string; og_image_url: string | null } | undefined;
+
+  if (existing) {
+    const existingImages = db
+      .prepare(`SELECT url FROM product_images WHERE product_id = ? ORDER BY sort_order ASC`)
+      .all(existing.id) as Array<{ url: string }>;
+    const expectedUrls = [IMG.toockiAdapterMain, IMG.toockiAdapterPorts, IMG.toockiAdapterPouch];
+    const imagesMatch =
+      existingImages.length === expectedUrls.length &&
+      existingImages.every((row, idx) => row.url === expectedUrls[idx]);
+
+    if (existing.og_image_url !== IMG.toockiAdapterMain || !imagesMatch) {
+      db.prepare(
+        `UPDATE products
+         SET title = ?,
+             short_description = ?,
+             description = ?,
+             tags_json = ?,
+             specifications_json = ?,
+             seo_title = ?,
+             meta_description = ?,
+             og_image_url = ?,
+             updated_at = datetime('now')
+         WHERE id = ?`
+      ).run(
+        toockiTitle,
+        toockiShortDesc,
+        toockiDescription,
+        toockiTagsJson,
+        toockiSpecsJson,
+        toockiSeoTitle,
+        toockiMetaDesc,
+        IMG.toockiAdapterMain,
+        existing.id
+      );
+
+      db.prepare(
+        `UPDATE product_reviews
+         SET title = 'Live 33W PD digital display & genuine sealed Toocki pouch',
+             comment = 'Received the white Toocki GaN 33W adapter in the sealed orange-and-white Toocki pouch via COD. Love seeing the live 33W PD LED wattage readout light up on the front while fast-charging my phone without any heat.'
+         WHERE product_id = ? AND reviewer_name = 'Kamran Sheikh — Verified Buyer'`
+      ).run(existing.id);
+
+      db.prepare(`DELETE FROM product_images WHERE product_id = ?`).run(existing.id);
+      db.prepare(`DELETE FROM media_library WHERE storage_path = 'merchant:toocki'`).run();
+      seedToockiImagesAndMedia(existing.id);
+    }
+    return;
+  }
+
+  const adapterCategory =
+    (db
+      .prepare(`SELECT id FROM product_categories WHERE slug = 'original-power-adapters' LIMIT 1`)
+      .get() as { id: string } | undefined) ||
+    (db
+      .prepare(`SELECT id FROM product_categories WHERE is_active = 1 ORDER BY sort_order ASC LIMIT 1`)
+      .get() as { id: string } | undefined);
+
+  const cablesProd = db
+    .prepare(`SELECT id FROM products WHERE slug = 'original-braided-fast-cables' LIMIT 1`)
+    .get() as { id: string } | undefined;
+  const powerbankProd = db
+    .prepare(`SELECT id FROM products WHERE slug = 'original-slim-fast-power-bank' LIMIT 1`)
+    .get() as { id: string } | undefined;
+  const airpodsProd = db
+    .prepare(`SELECT id FROM products WHERE slug = 'original-pro-wireless-airpods' LIMIT 1`)
+    .get() as { id: string } | undefined;
+  const origAdapterProd = db
+    .prepare(`SELECT id FROM products WHERE slug = 'original-fast-power-adapter' LIMIT 1`)
+    .get() as { id: string } | undefined;
+
+  const relatedIds = [cablesProd?.id, powerbankProd?.id, origAdapterProd?.id].filter(Boolean) as string[];
+  const upsellIds = [powerbankProd?.id, airpodsProd?.id].filter(Boolean) as string[];
+  const crossSellIds = [cablesProd?.id, airpodsProd?.id].filter(Boolean) as string[];
+
+  const pToocki = newId();
+
+  db.prepare(
+    `INSERT INTO products (
+      id, title, slug, sku, short_description, description, product_type,
+      regular_price, sale_price, category_id, tags_json, attributes_json,
+      specifications_json, shipping_info, shipping_weight_kg,
+      is_featured, is_best_seller, is_new_arrival, is_trending,
+      visibility, related_product_ids, upsell_product_ids, cross_sell_product_ids,
+      seo_title, meta_description, og_image_url, rating_avg, review_count, sold_count, is_demo
+    ) VALUES (?, ?, ?, ?, ?, ?, 'simple', ?, NULL, ?, ?, '[]', ?, ?, 0.14, 1, 1, 1, 1, 'published', ?, ?, ?, ?, ?, ?, 5.0, 1, 18, 0)`
+  ).run(
+    pToocki,
+    toockiTitle,
+    'toocki-fast-charge-adapter',
+    'OM-CHG-TCK1',
+    toockiShortDesc,
+    toockiDescription,
+    3000,
+    adapterCategory?.id || null,
+    toockiTagsJson,
+    toockiSpecsJson,
+    'Factory-sealed in genuine Toocki retail pouch. Same-day dispatch via Cash on Delivery (COD) or Direct Bank Transfer.',
+    JSON.stringify(relatedIds),
+    JSON.stringify(upsellIds),
+    JSON.stringify(crossSellIds),
+    toockiSeoTitle,
+    toockiMetaDesc,
+    IMG.toockiAdapterMain
+  );
+
+  seedToockiImagesAndMedia(pToocki);
+
+  const invId = newId();
+  db.prepare(
+    `INSERT INTO inventory (id, product_id, variation_id, sku, stock_quantity, reserved_quantity, low_stock_threshold)
+     VALUES (?, ?, NULL, 'OM-CHG-TCK1', 30, 0, 5)`
+  ).run(invId, pToocki);
+
+  db.prepare(
+    `INSERT INTO inventory_transactions (id, inventory_id, actor_user_id, change_amount, previous_quantity, new_quantity, reason, notes)
+     VALUES (?, ?, ?, 30, 0, 30, 'initial_stock', 'Initial Toocki GaN 33W Adapter stock')`
+  ).run(newId(), invId, actors.adminId);
+
+  db.prepare(
+    `INSERT INTO product_reviews (id, product_id, user_id, reviewer_name, rating, title, comment, is_verified)
+     VALUES (?, ?, NULL, 'Kamran Sheikh — Verified Buyer', 5, 'Live 33W PD digital display & genuine sealed Toocki pouch', 'Received the white Toocki GaN 33W adapter in the sealed orange-and-white Toocki pouch via COD. Love seeing the live 33W PD LED wattage readout light up on the front while fast-charging my phone without any heat.', 1)`
+  ).run(newId(), pToocki);
 }
 
 function rebrandExistingDatabaseToOriginalMaal(): void {
@@ -898,6 +1125,28 @@ function rebrandExistingDatabaseToOriginalMaal(): void {
       const targetExists = db.prepare(`SELECT id FROM users WHERE email = ?`).get(newEmail);
       if (!targetExists) {
         db.prepare(`UPDATE users SET email = ? WHERE email = ?`).run(newEmail, oldEmail);
+      }
+    }
+
+    // Rotate any legacy demo passwords to strong unique credentials (stateless-container-safe:
+    // only updates if the row still has its old demo password, preserving any custom password changes)
+    const credentialRotations: Array<[string, string, string]> = [
+      ['admin@originalmaal.com', 'Admin@123', STAFF_INITIAL_CREDENTIALS.superAdmin],
+      ['manager@originalmaal.com', 'Manager@123', STAFF_INITIAL_CREDENTIALS.storeManager],
+      ['editor@originalmaal.com', 'Editor@123', STAFF_INITIAL_CREDENTIALS.contentManager],
+      ['support@originalmaal.com', 'Support@123', STAFF_INITIAL_CREDENTIALS.customerSupport],
+      ['claire@example.com', 'Customer@123', STAFF_INITIAL_CREDENTIALS.sampleCustomer],
+    ];
+    for (const [email, legacyPwd, strongPwd] of credentialRotations) {
+      const userRow = db
+        .prepare(`SELECT id, password_hash FROM users WHERE lower(email) = ?`)
+        .get(email) as { id: string; password_hash: string | null } | undefined;
+      if (userRow?.password_hash && verifyPassword(legacyPwd, userRow.password_hash)) {
+        db.prepare(
+          `UPDATE users
+           SET password_hash = ?, reset_token_hash = NULL, reset_expires_at = NULL
+           WHERE id = ?`
+        ).run(hashPassword(strongPwd), userRow.id);
       }
     }
 
@@ -1072,6 +1321,19 @@ function rebrandExistingDatabaseToOriginalMaal(): void {
         ord2Id: ord2Row?.id || null,
       });
     }
+
+    // Ensure the merchant's Toocki Original Fast-Charge Power Adapter (price 3000) is present
+    // in existing databases and synced to Supabase PostgreSQL via outbox triggers.
+    const staffAdmin = db
+      .prepare(`SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id WHERE r.slug = 'super_admin' LIMIT 1`)
+      .get() as { id: string } | undefined;
+    const staffEditor = db
+      .prepare(`SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id WHERE r.slug = 'content_manager' LIMIT 1`)
+      .get() as { id: string } | undefined;
+    ensureToockiAdapterProduct({
+      adminId: staffAdmin?.id || null,
+      contentId: staffEditor?.id || staffAdmin?.id || null,
+    });
   });
 
   tx();
@@ -1369,16 +1631,16 @@ export function seedInitialDatabase(): void {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     );
 
-    insertUser.run(adminId, 'admin@originalmaal.com', hashPassword('Admin@123'), '+92 315 5768121', roleMap.super_admin);
+    insertUser.run(adminId, 'admin@originalmaal.com', hashPassword(STAFF_INITIAL_CREDENTIALS.superAdmin), '+92 315 5768121', roleMap.super_admin);
     insertProfile.run(newId(), adminId, 'Elena Vance (Super Admin)', '{}', '{}', 'Founding Administrator', 0, 0);
 
-    insertUser.run(managerId, 'manager@originalmaal.com', hashPassword('Manager@123'), '+92 315 5768121', roleMap.store_manager);
+    insertUser.run(managerId, 'manager@originalmaal.com', hashPassword(STAFF_INITIAL_CREDENTIALS.storeManager), '+92 315 5768121', roleMap.store_manager);
     insertProfile.run(newId(), managerId, 'Marcus Sterling (Store Manager)', '{}', '{}', 'Operations Lead', 0, 0);
 
-    insertUser.run(contentId, 'editor@originalmaal.com', hashPassword('Editor@123'), '+92 315 5768121', roleMap.content_manager);
+    insertUser.run(contentId, 'editor@originalmaal.com', hashPassword(STAFF_INITIAL_CREDENTIALS.contentManager), '+92 315 5768121', roleMap.content_manager);
     insertProfile.run(newId(), contentId, 'Nadia Lin (Editorial Lead)', '{}', '{}', 'CMS & SEO Lead', 0, 0);
 
-    insertUser.run(supportId, 'support@originalmaal.com', hashPassword('Support@123'), '+92 315 5768121', roleMap.customer_support);
+    insertUser.run(supportId, 'support@originalmaal.com', hashPassword(STAFF_INITIAL_CREDENTIALS.customerSupport), '+92 315 5768121', roleMap.customer_support);
     insertProfile.run(newId(), supportId, 'Devon Brooks (Concierge)', '{}', '{}', 'Customer Experience', 0, 0);
 
     const sampleAddress = JSON.stringify({
@@ -1389,7 +1651,7 @@ export function seedInitialDatabase(): void {
       postalCode: '94107',
       country: 'United States',
     });
-    insertUser.run(customerId, 'claire@example.com', hashPassword('Customer@123'), '+1 415 555 0198', roleMap.customer);
+    insertUser.run(customerId, 'claire@example.com', hashPassword(STAFF_INITIAL_CREDENTIALS.sampleCustomer), '+1 415 555 0198', roleMap.customer);
     insertProfile.run(
       newId(),
       customerId,

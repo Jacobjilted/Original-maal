@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { db } from '../db/database.ts';
-import { authenticateOptional, type AuthRequest, loadUserWithPermissions, requireAuth } from '../middleware/auth.ts';
+import { type AuthRequest, loadUserWithPermissions, requireAuth } from '../middleware/auth.ts';
 import { dispatchNotification } from '../services/integrations.ts';
 import {
   generateOpaqueToken,
@@ -247,8 +247,7 @@ authRouter.post('/forgot-password', async (req, res) => {
     });
 
     res.json({
-      message: 'Secure password setup link generated and sent.',
-      setupLink: resetPath,
+      message: 'If an account matches that email, a secure password setup link has been dispatched.',
     });
   } catch (err) {
     console.error('Forgot password error:', err);
@@ -291,16 +290,3 @@ authRouter.post('/reset-password', (req, res) => {
   }
 });
 
-authRouter.get('/demo-accounts', authenticateOptional, (_req, res) => {
-  const demoUsers = db
-    .prepare(
-      `SELECT u.email, r.name AS role_name, r.slug AS role_slug, COALESCE(up.full_name, '') AS full_name
-       FROM users u
-       JOIN roles r ON r.id = u.role_id
-       LEFT JOIN user_profiles up ON up.user_id = u.id
-       WHERE u.is_demo = 1 AND u.status = 'active'
-       ORDER BY r.slug ASC`
-    )
-    .all();
-  res.json({ demoUsers });
-});

@@ -20,6 +20,22 @@ import { ProductCard, SEOHead, SmartImage } from '../components/SEOHead';
 
 const HERO_SLIDES = [
   {
+    slug: 'toocki-fast-charge-adapter',
+    shortLabel: 'Toocki GaN 33W',
+    kicker: 'GaN 33W Digital Display · Type-C 30W Max + USB-A 20W Max',
+    headline: 'Real-Time 33W GaN Fast Power',
+    description:
+      '100% genuine white Toocki GaN 33W power adapter featuring a live LED wattage display, dual USB-A (20W) and Type-C (30W PD) ports, 4.88mm snug-fit plug, and factory-sealed retail pouch.',
+    primaryImage: '/src/assets/images/toocki_gan33w_studio_main_1793787319789.jpg',
+    primaryAlt:
+      'White Toocki Original GaN 33W Digital Display Fast-Charge Power Adapter on pastel sky-blue and lavender studio pedestal',
+    secondaryImage: '/src/assets/images/toocki_gan33w_pouch_top_ports_1793787796046.jpg',
+    secondaryAlt:
+      'Authentic Toocki white and orange retail pouch beside upright white Toocki GaN 33W top-port digital display wall adapter',
+    fallbackTitle: 'Toocki Original GaN 33W Digital Display Adapter',
+    fallbackPrice: 3000.0,
+  },
+  {
     slug: 'original-pro-wireless-airpods',
     shortLabel: 'AirPods',
     kicker: '100% Original Audio · Active Noise Cancellation',
@@ -274,7 +290,7 @@ export function HomePage() {
               <div className="space-y-5 pt-1 lg:pt-4">
                 <div className="flex items-center gap-2 text-xs font-medium text-[#1B6B99]">
                   <span className="font-mono tabular-nums font-semibold">
-                    0{activeSlideIndex + 1} / 0{HERO_SLIDES.length}
+                    {String(activeSlideIndex + 1).padStart(2, '0')} / {String(HERO_SLIDES.length).padStart(2, '0')}
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>{activeSlide.kicker}</span>
@@ -302,7 +318,7 @@ export function HomePage() {
                   </motion.div>
                 </AnimatePresence>
 
-                <div className="space-y-3 pt-2">
+                <div className="pt-2">
                   <div className="flex flex-wrap items-center gap-3">
                     <Link
                       to={heroProductUrl}
@@ -329,30 +345,6 @@ export function HomePage() {
                         <ChevronRight className="w-4 h-4" />
                       </button>
                     </div>
-                  </div>
-
-                  {/* Direct 6-Product Interactive Slide Switcher */}
-                  <div
-                    className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#FFFFFF]/75 border border-[#132235]/10"
-                    role="tablist"
-                    aria-label="Original Maal hero products"
-                  >
-                    {HERO_SLIDES.map((s, idx) => (
-                      <button
-                        key={s.slug}
-                        type="button"
-                        role="tab"
-                        aria-selected={activeSlideIndex === idx}
-                        onClick={() => setActiveSlideIndex(idx)}
-                        className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                          activeSlideIndex === idx
-                            ? 'bg-[#132235] text-[#FFFFFF]'
-                            : 'text-[#132235]/70 hover:text-[#132235] hover:bg-[#D6E6F2]/60'
-                        }`}
-                      >
-                        {s.shortLabel}
-                      </button>
-                    ))}
                   </div>
                 </div>
               </div>
@@ -560,7 +552,7 @@ export function HomePage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {(displayedProducts.length > 0 ? displayedProducts : allProducts).slice(0, 6).map((product) => (
+            {(displayedProducts.length > 0 ? displayedProducts : allProducts).slice(0, 9).map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>

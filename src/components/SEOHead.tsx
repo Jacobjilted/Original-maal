@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Heart, Package, ShoppingBag, Star, Truck, XCircle } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
@@ -42,7 +42,7 @@ export function SEOHead({
     const resolvedUrl = canonicalUrl || `${window.location.origin}${window.location.pathname}`;
     const desc =
       description ||
-      'Shop curated wireless audio, architectural lighting, contemporary apparel, and botanical skincare at Original Maal.';
+      'Shop 100% genuine AirPods, wireless Bluetooth headphones, portable speakers, original fast-charge power adapters, power banks, and braided cables at Original Maal.';
 
     setMeta('meta[name="description"]', 'name', 'description', desc);
     setMeta('meta[property="og:title"]', 'property', 'og:title', title);
@@ -83,7 +83,7 @@ export function SEOHead({
 }
 
 // ============================================================================
-// 1B. Original Maal Signature Brand Logo Lockup
+// 1B. Original Maal Gradient Vector Wordmark Logo (No Leading Favicon / Icon)
 // ============================================================================
 export function BrandLogo({
   name,
@@ -100,44 +100,118 @@ export function BrandLogo({
   size?: 'sm' | 'md' | 'lg';
   className?: string;
 }) {
+  const rawId = useId();
+  const gradId = `om_wordmark_${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const resolvedName = (storeName || name || 'Original Maal').trim() || 'Original Maal';
-  const iconDim = size === 'sm' ? 'w-7 h-7' : size === 'lg' ? 'w-10 h-10' : 'w-8 h-8';
-  const textSize = size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-2xl' : 'text-xl';
   const isDefaultName = resolvedName.toLowerCase() === 'original maal';
 
+  const svgHeightClass =
+    size === 'sm'
+      ? 'h-[15px] sm:h-[16px]'
+      : size === 'lg'
+      ? 'h-[21px] sm:h-[25px]'
+      : 'h-[15px] sm:h-[20px] md:h-[22px]';
+
+  const fallbackTextSize = size === 'sm' ? 'text-base' : size === 'lg' ? 'text-2xl' : 'text-lg sm:text-xl';
+
   return (
-    <span className={`inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 select-none ${className}`}>
+    <span className={`inline-flex flex-col justify-center whitespace-nowrap shrink-0 select-none ${className}`}>
       {logoUrl ? (
-        <img src={logoUrl} alt={resolvedName} className={`${iconDim} rounded-lg object-contain bg-[#FFFFFF]`} />
-      ) : (
+        <img
+          src={logoUrl}
+          alt={resolvedName}
+          referrerPolicy="no-referrer"
+          className={`${svgHeightClass} w-auto object-contain`}
+        />
+      ) : isDefaultName ? (
         <svg
-          viewBox="0 0 40 40"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 297 29"
           fill="none"
-          aria-hidden="true"
-          className={`${iconDim} shrink-0 rounded-xl shadow-xs`}
+          role="img"
+          aria-label={resolvedName}
+          className={`${svgHeightClass} w-auto block shrink-0`}
         >
-          <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="10.25" fill="#D6E6F2" stroke="#6EB8E1" strokeWidth="1.5" />
-          <circle cx="15.5" cy="20.5" r="8.5" fill="#6EB8E1" />
-          <circle cx="15.5" cy="20.5" r="4.2" fill="#FFFFFF" />
+          {/* O */}
           <path
-            d="M20.5 12.5H23.7L26.8 19.2L29.9 12.5H33.1V28.5H29.9V18.8L27.3 24.2H26.3L23.7 18.8V28.5H20.5V12.5Z"
-            fill="#132235"
+            fillRule="evenodd"
+            clipRule="evenodd"
+            d="M13.92 0.32C21.61 0.32 27.84 6.55 27.84 14.24C27.84 21.93 21.61 28.16 13.92 28.16C6.23 28.16 0 21.93 0 14.24C0 6.55 6.23 0.32 13.92 0.32ZM13.92 4.22C8.39 4.22 3.90 8.71 3.90 14.24C3.90 19.77 8.39 24.26 13.92 24.26C19.45 24.26 23.94 19.77 23.94 14.24C23.94 8.71 19.45 4.22 13.92 4.22Z"
+            fill={`url(#${gradId})`}
           />
-          <circle cx="30.5" cy="9.5" r="3.2" fill="#C8ABE6" />
+          {/* R (stencil inner return) */}
+          <path
+            d="M32.40 0.65H43.60C48.45 0.65 51.85 3.85 51.85 8.80C51.85 12.75 49.65 15.65 46.15 16.58L52.85 27.83H48.30L41.95 16.95H38.55V13.07H43.40C46.20 13.07 47.95 11.42 47.95 8.80C47.95 6.18 46.20 4.53 43.40 4.53H36.30V27.83H32.40V0.65Z"
+            fill={`url(#${gradId})`}
+          />
+          {/* I */}
+          <path d="M57.65 27.83V0.65H61.53V27.83H57.65Z" fill={`url(#${gradId})`} />
+          {/* G (detached crossbar matching Vector.svg) */}
+          <path
+            d="M88.839 18.552H92.872C91.222 24.129 86.404 28.155 80.219 28.155C72.530 28.155 66.300 21.925 66.300 14.236C66.300 6.547 72.530 0.316 80.219 0.316C85.724 0.316 89.928 3.392 92.238 7.920L88.311 9.055C86.773 6.144 83.863 4.197 80.219 4.197C74.675 4.197 70.187 8.685 70.187 14.229C70.187 19.773 74.675 24.261 80.219 24.261C84.457 24.274 87.499 21.912 88.839 18.552ZM93.485 14.242C93.485 15.127 93.406 15.991 93.268 16.830H79.249V12.949L93.406 12.988C93.446 13.351 93.485 13.794 93.485 14.242Z"
+            fill={`url(#${gradId})`}
+          />
+          {/* I */}
+          <path d="M98.20 27.83V0.65H102.08V27.83H98.20Z" fill={`url(#${gradId})`} />
+          {/* N */}
+          <path
+            d="M107.48 27.83V0.65H111.35L125.58 20.95V0.65H129.48V27.83H125.61L111.38 7.53V27.83H107.48Z"
+            fill={`url(#${gradId})`}
+          />
+          {/* A (crossbar-less chevron matching Vector.svg) */}
+          <path
+            d="M158.459 27.832H154.248L151.621 22.004H151.608L145.516 8.573L139.424 22.004H139.411L136.784 27.832H132.580L145.523 0L158.459 27.832Z"
+            fill={`url(#${gradId})`}
+          />
+          {/* L (architectural stencil cut) */}
+          <path
+            d="M161.56 0.65H165.46V21.70H161.56V0.65ZM161.56 23.95H178.66V27.83H161.56V23.95Z"
+            fill={`url(#${gradId})`}
+          />
+          {/* M */}
+          <path
+            d="M192.66 27.83V0.65H196.81L206.36 15.85L215.91 0.65H220.06V27.83H216.16V7.65L206.36 23.25L196.56 7.65V27.83H192.66Z"
+            fill={`url(#${gradId})`}
+          />
+          {/* A */}
+          <path
+            d="M249.039 27.832H244.828L242.201 22.004H242.188L236.096 8.573L230.004 22.004H229.991L227.364 27.832H223.160L236.103 0L249.039 27.832Z"
+            fill={`url(#${gradId})`}
+          />
+          {/* A */}
+          <path
+            d="M276.319 27.832H272.108L269.481 22.004H269.468L263.376 8.573L257.284 22.004H257.271L254.644 27.832H250.440L263.383 0L276.319 27.832Z"
+            fill={`url(#${gradId})`}
+          />
+          {/* L (architectural stencil cut) */}
+          <path
+            d="M279.42 0.65H283.32V21.70H279.42V0.65ZM279.42 23.95H296.52V27.83H279.42V23.95Z"
+            fill={`url(#${gradId})`}
+          />
+          <defs>
+            <linearGradient
+              id={gradId}
+              x1="0"
+              y1="14.5"
+              x2="296.52"
+              y2="14.5"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0" stopColor="#885EC4" />
+              <stop offset="0.35" stopColor="#B48FE2" />
+              <stop offset="0.68" stopColor="#6EB8E1" />
+              <stop offset="1" stopColor="#247FB8" />
+            </linearGradient>
+          </defs>
         </svg>
-      )}
-      <span className="inline-flex flex-col leading-tight">
-        <span className={`font-display ${textSize} font-bold tracking-tight text-[#132235]`}>
-          {isDefaultName ? (
-            <>
-              Original <span className="text-[#1B6B99]">Maal</span>
-            </>
-          ) : (
-            resolvedName
-          )}
+      ) : (
+        <span
+          className={`font-display ${fallbackTextSize} font-bold uppercase tracking-wider bg-gradient-to-r from-[#885EC4] via-[#6EB8E1] to-[#247FB8] bg-clip-text text-transparent`}
+        >
+          {resolvedName}
         </span>
-        {subtitle && <span className="text-[11px] font-medium text-[#132235]/65">{subtitle}</span>}
-      </span>
+      )}
+      {subtitle && <span className="text-[11px] font-medium text-[#132235]/65 mt-0.5">{subtitle}</span>}
     </span>
   );
 }

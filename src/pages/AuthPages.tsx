@@ -1,50 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, KeyRound, Lock, Mail, ShieldCheck, UserPlus } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Lock, Mail, MessageCircle, UserPlus } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { apiFetch } from '../lib/api';
+import { apiFetch, buildWhatsAppChatUrl } from '../lib/api';
 import { SEOHead } from '../components/SEOHead';
 
-const DEMO_CREDENTIAL_PRESETS = [
-  {
-    label: 'Super Admin',
-    roleDesc: 'Full platform, RBAC, catalog, orders, CMS, analytics & payment gateway settings',
-    email: 'admin@originalmaal.com',
-    password: 'Admin@123',
-    destination: '/admin',
-  },
-  {
-    label: 'Store Manager',
-    roleDesc: 'Catalog, inventory, coupons, orders, customers, analytics & store settings',
-    email: 'manager@originalmaal.com',
-    password: 'Manager@123',
-    destination: '/admin',
-  },
-  {
-    label: 'Content Manager',
-    roleDesc: 'Visual Tiptap CMS, blog posts, static pages, media library & SEO metadata',
-    email: 'editor@originalmaal.com',
-    password: 'Editor@123',
-    destination: '/admin/cms',
-  },
-  {
-    label: 'Support Specialist',
-    roleDesc: 'Customer support ticket inbox, order inspection & CRM notes',
-    email: 'support@originalmaal.com',
-    password: 'Support@123',
-    destination: '/admin/support',
-  },
-  {
-    label: 'Registered Customer',
-    roleDesc: 'Customer portal with live orders, 7-step tracking, invoices & support threads',
-    email: 'claire@example.com',
-    password: 'Customer@123',
-    destination: '/account',
-  },
-];
-
 // ============================================================================
-// 1. Sign In + Quick Role Switcher + Password Setup Link Request (/login)
+// 1. Sign In + Password Recovery Request (/login)
 // ============================================================================
 export function LoginPage() {
   const navigate = useNavigate();
@@ -60,22 +22,26 @@ export function LoginPage() {
   const [showForgot, setShowForgot] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotLoading, setForgotLoading] = useState(false);
-  const [generatedSetupLink, setGeneratedSetupLink] = useState<string | null>(null);
+  const [forgotSent, setForgotSent] = useState(false);
 
-  const performLogin = async (targetEmail: string, targetPassword: string, fallbackRedirect?: string) => {
+  const supportWhatsAppUrl = buildWhatsAppChatUrl(
+    settings.whatsappNumber,
+    `Hello ${settings.storeName} Support! I need assistance with my store account.`
+  );
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     setSubmitting(true);
     try {
       const res = await apiFetch('/api/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ email: targetEmail, password: targetPassword }),
+        body: JSON.stringify({ email, password }),
       });
       loginWithToken(res.token, res.user);
       notify(`Signed in as ${res.user.fullName || res.user.email}`, 'success', res.user.roleName);
 
       if (redirectParam) {
         navigate(redirectParam);
-      } else if (fallbackRedirect) {
-        navigate(fallbackRedirect);
       } else if (res.user.roleSlug !== 'customer') {
         navigate('/admin');
       } else {
@@ -88,48 +54,41 @@ export function LoginPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    performLogin(email, password);
-  };
-
   const handleRequestSetupLink = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!forgotEmail.trim()) return;
     setForgotLoading(true);
-    setGeneratedSetupLink(null);
+    setForgotSent(false);
     try {
       const res = await apiFetch('/api/auth/forgot-password', {
         method: 'POST',
         body: JSON.stringify({ email: forgotEmail.trim() }),
       });
-      notify(res.message || 'Password setup link dispatched', 'info');
-      if (res.setupLink) {
-        setGeneratedSetupLink(res.setupLink);
-      }
+      setForgotSent(true);
+      notify(res.message || 'If an account matches that email, reset instructions have been sent.', 'info');
     } catch (err: any) {
-      notify(err.message || 'Could not generate setup link', 'error');
+      notify(err.message || 'Could not process password recovery request', 'error');
     } finally {
       setForgotLoading(false);
     }
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
       <SEOHead title={`Sign In — ${settings.storeName}`} />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Primary Login / Password Setup Request */}
-        <div className="lg:col-span-6 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 sm:p-8 space-y-6">
+        {/* Left Column: Primary Sign In / Password Recovery */}
+        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 sm:p-8 space-y-6">
           <div>
-            <p className="text-xs font-semibold text-[#1B6B99] mb-1">Original Maal Customer &amp; Staff Access</p>
+            <p className="text-xs font-semibold text-[#1B6B99] mb-1">{settings.storeName} Account Portal</p>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#132235]">
-              {showForgot ? 'Request Password Setup Link' : 'Sign In to Your Account'}
+              {showForgot ? 'Reset Your Password' : 'Sign In to Your Account'}
             </h1>
             <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
               {showForgot
-                ? 'Checked out as a guest or forgot your password? Enter your order email to receive a secure one-time password setup link.'
-                : 'Access your orders, live shipment tracking, printable tax invoices, support tickets, or staff console.'}
+                ? 'Enter the email address associated with your account or recent order to request password reset instructions.'
+                : 'Sign in with your registered email and password to view orders, shipment updates, invoices, or your authorized workspace.'}
             </p>
           </div>
 
@@ -142,6 +101,7 @@ export function LoginPage() {
                   <input
                     type="email"
                     required
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
@@ -157,11 +117,12 @@ export function LoginPage() {
                     type="button"
                     onClick={() => {
                       setForgotEmail(email);
+                      setForgotSent(false);
                       setShowForgot(true);
                     }}
                     className="text-xs font-medium text-[#1B6B99] hover:underline cursor-pointer"
                   >
-                    Forgot or need post-checkout setup link?
+                    Forgot password?
                   </button>
                 </div>
                 <div className="relative">
@@ -169,6 +130,7 @@ export function LoginPage() {
                   <input
                     type="password"
                     required
+                    autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
@@ -187,22 +149,23 @@ export function LoginPage() {
               </button>
 
               <div className="pt-4 border-t border-[#D6E6F2] flex items-center justify-between text-xs text-slate-600">
-                <span>Prefer to create an account before shopping?</span>
+                <span>New to {settings.storeName}?</span>
                 <Link to="/register" className="font-semibold text-[#1B6B99] hover:underline">
-                  Create Account
+                  Create Customer Account
                 </Link>
               </div>
             </form>
           ) : (
             <form onSubmit={handleRequestSetupLink} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#132235] mb-1.5">Account or Checkout Email</label>
+                <label className="block text-xs font-semibold text-[#132235] mb-1.5">Registered Email Address</label>
                 <input
                   type="email"
                   required
+                  autoComplete="email"
                   value={forgotEmail}
                   onChange={(e) => setForgotEmail(e.target.value)}
-                  placeholder="Enter email used during checkout"
+                  placeholder="Enter your account email"
                   className="w-full px-3.5 py-2.5 text-sm bg-[#FFFFFF] border border-[#D6E6F2] rounded-xl focus:outline-none focus:border-[#6EB8E1]"
                 />
               </div>
@@ -212,25 +175,15 @@ export function LoginPage() {
                 disabled={forgotLoading}
                 className="w-full py-3 px-4 bg-[#6EB8E1] hover:bg-[#C8ABE6] text-[#132235] text-sm font-bold rounded-xl transition-colors cursor-pointer"
               >
-                {forgotLoading ? 'Generating Secure Token...' : 'Send Secure Password Setup Link'}
+                {forgotLoading ? 'Submitting Request...' : 'Send Password Reset Instructions'}
               </button>
 
-              {generatedSetupLink && (
-                <div className="p-4 rounded-xl bg-[#D6E6F2]/55 border border-[#6EB8E1] space-y-2 text-xs text-[#132235]">
-                  <div className="flex items-center gap-2 font-semibold">
-                    <KeyRound className="w-4 h-4 text-[#1B6B99]" />
-                    <span>One-Time Token Generated (Valid 2 Hours)</span>
-                  </div>
-                  <p className="text-slate-700">
-                    No plain-text password was generated or transmitted. Follow the secure token link below to set your password:
+              {forgotSent && (
+                <div className="p-4 rounded-xl bg-[#D6E6F2]/45 border border-[#D6E6F2] space-y-1.5 text-xs text-[#132235]">
+                  <p className="font-semibold">Password recovery request received</p>
+                  <p className="text-slate-600 leading-relaxed">
+                    If an account is registered with <strong>{forgotEmail}</strong>, reset instructions have been dispatched to your inbox. For immediate assistance, contact our support team on WhatsApp at {settings.contactPhone}.
                   </p>
-                  <Link
-                    to={generatedSetupLink}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#6EB8E1] text-[#132235] font-bold rounded-lg"
-                  >
-                    Open Password Setup Page
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
                 </div>
               )}
 
@@ -245,49 +198,63 @@ export function LoginPage() {
           )}
         </div>
 
-        {/* Right Column: One-Click Demo Role Access */}
-        <div className="lg:col-span-6 bg-[#D6E6F2]/45 border border-[#D6E6F2] rounded-2xl p-6 sm:p-8 space-y-4">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold text-[#1B6B99]">Seeded Evaluation Accounts (Demo)</p>
-              <h2 className="font-display text-lg font-bold text-[#132235] mt-0.5">
-                Instant One-Click Role Switcher
-              </h2>
-              <p className="text-xs text-slate-600 mt-1">
-                Test RBAC permissions across Super Admin, Store Manager, CMS Editor, Support, and Customer Portal.
-              </p>
-            </div>
-            <ShieldCheck className="w-5 h-5 text-[#1B6B99] shrink-0" />
+        {/* Right Column: Customer Account Benefits & Guest Order Lookup */}
+        <div className="lg:col-span-5 bg-[#D6E6F2]/40 border border-[#D6E6F2] rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold text-[#1B6B99]">Customer Benefits</p>
+            <h2 className="font-display text-xl font-bold text-[#132235]">
+              Everything in One Place
+            </h2>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Manage your {settings.storeName} purchases, warranty records, and delivery updates from any device.
+            </p>
           </div>
 
-          <div className="space-y-2.5">
-            {DEMO_CREDENTIAL_PRESETS.map((preset) => (
-              <div
-                key={preset.email}
-                className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[#6EB8E1] transition-colors"
+          <div className="space-y-4 pt-2 border-t border-[#D6E6F2] text-xs">
+            <div>
+              <p className="font-semibold text-[#132235]">01. Live Courier &amp; Dispatch Updates</p>
+              <p className="text-slate-600 mt-0.5 leading-relaxed">
+                Follow every order stage from serial verification and packing to doorstep Cash on Delivery or courier handoff.
+              </p>
+            </div>
+            <div>
+              <p className="font-semibold text-[#132235]">02. Printable Invoices &amp; Order History</p>
+              <p className="text-slate-600 mt-0.5 leading-relaxed">
+                Download itemized invoices for genuine AirPods, Bluetooth headphones, speakers, power banks, and original adapters.
+              </p>
+            </div>
+            <div>
+              <p className="font-semibold text-[#132235]">03. Direct Warranty &amp; Support Desk</p>
+              <p className="text-slate-600 mt-0.5 leading-relaxed">
+                Open priority support threads linked directly to your order number for fast assistance.
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#D6E6F2] space-y-3">
+            <p className="text-xs text-slate-600">
+              Checked out without creating a password? You can still check your parcel status anytime with your order number.
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                to="/track-order"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-[#FFFFFF] hover:bg-[#6EB8E1] text-[#132235] border border-[#D6E6F2] rounded-xl transition-colors"
               >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="font-semibold text-[#132235]">{preset.label}</span>
-                    <span className="text-slate-300">·</span>
-                    <span className="font-mono text-slate-500 truncate">{preset.email}</span>
-                  </div>
-                  <p className="text-xs text-slate-500 mt-0.5">{preset.roleDesc}</p>
-                </div>
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => {
-                    setEmail(preset.email);
-                    setPassword(preset.password);
-                    performLogin(preset.email, preset.password, preset.destination);
-                  }}
-                  className="px-3.5 py-2 text-xs font-bold bg-[#C8ABE6]/60 hover:bg-[#6EB8E1] text-[#132235] rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                Track an Order
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              {supportWhatsAppUrl && (
+                <a
+                  href={supportWhatsAppUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#132235] hover:bg-[#C8ABE6]/50 rounded-xl transition-colors"
                 >
-                  Enter {preset.label}
-                </button>
-              </div>
-            ))}
+                  <MessageCircle className="w-3.5 h-3.5 text-[#1B6B99]" />
+                  WhatsApp Support
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -351,7 +318,7 @@ export function RegisterPage() {
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="Claire Vance"
+              placeholder="Your Full Name"
               className="w-full px-3.5 py-2.5 text-sm bg-[#FFFFFF] border border-[#D6E6F2] rounded-xl"
             />
           </div>
@@ -467,7 +434,7 @@ export function ActivateAccountPage() {
         <div className="flex items-start gap-3">
           <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
           <div>
-            <p className="text-xs font-semibold text-[#1B6B99]">Zero Plain-Text Password Security</p>
+            <p className="text-xs font-semibold text-[#1B6B99]">Account Security</p>
             <h1 className="font-display text-2xl font-bold text-[#132235] mt-0.5">
               {isReset ? 'Reset Your Password' : 'Activate Your Customer Portal'}
             </h1>
