@@ -491,7 +491,7 @@ export function RichTextEditor({
 
       {/* Editor Body */}
       {editorMode === 'visual' && (
-        <div className="p-5 min-h-[320px] max-h-[600px] overflow-y-auto verve-prose">
+        <div className="p-3.5 sm:p-5 min-h-[320px] max-h-[600px] overflow-y-auto verve-prose">
           <EditorContent editor={editor} />
         </div>
       )}
@@ -705,7 +705,7 @@ export function RichTextEditor({
             value={videoUrl}
             onChange={(e) => setVideoUrl(e.target.value)}
             placeholder="Paste YouTube video URL (e.g., https://www.youtube.com/watch?v=...)"
-            className="flex-1 min-w-[240px] px-3 py-2 text-xs bg-[#FFFFFF] border border-[#D6E6F2] rounded-lg"
+            className="w-full sm:flex-1 min-w-0 px-3 py-2 text-xs bg-[#FFFFFF] border border-[#D6E6F2] rounded-lg"
           />
           <button
             type="button"

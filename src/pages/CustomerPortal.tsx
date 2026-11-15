@@ -246,24 +246,24 @@ export function CustomerPortalPage() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
       <SEOHead title={`My Account Portal — ${settings.storeName}`} />
 
       {/* Top Portal Header */}
-      <div className="bg-[#D6E6F2]/45 border border-[#6EB8E1]/35 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4 no-print">
-        <div>
+      <div className="bg-[#D6E6F2]/45 border border-[#6EB8E1]/35 rounded-2xl p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4 no-print">
+        <div className="min-w-0">
           <p className="text-xs font-semibold text-[#1B6B99]">Original Maal Customer Portal</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#132235] mt-0.5">
+          <h1 className="font-display text-xl sm:text-3xl font-bold text-[#132235] mt-0.5 break-words">
             Welcome back, {user.fullName || user.email}
           </h1>
-          <p className="text-xs text-[#132235]/70 mt-1">
+          <p className="text-xs text-[#132235]/70 mt-1 break-all">
             {user.email} {user.phone ? `· ${user.phone}` : ''}
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <Link
             to="/shop"
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-[#6EB8E1] hover:bg-[#C8ABE6] text-[#132235] rounded-xl transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-[#6EB8E1] hover:bg-[#C8ABE6] text-[#132235] rounded-xl transition-colors whitespace-nowrap"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             Continue Shopping
@@ -274,7 +274,7 @@ export function CustomerPortalPage() {
               logout();
               navigate('/');
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#FFFFFF] border border-[#D6E6F2] text-[#132235] hover:border-[#C8ABE6] hover:bg-[#C8ABE6]/30 rounded-xl transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#FFFFFF] border border-[#D6E6F2] text-[#132235] hover:border-[#C8ABE6] hover:bg-[#C8ABE6]/30 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -282,9 +282,9 @@ export function CustomerPortalPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Sidebar Navigation */}
-        <aside className="lg:col-span-3 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-3 space-y-1 no-print shadow-xs">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+        {/* Sidebar Navigation (Horizontal Scrollable Strip on Mobile, Vertical Sidebar on Desktop) */}
+        <aside className="lg:col-span-3 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-2 lg:p-3 flex lg:flex-col gap-1.5 lg:gap-1 overflow-x-auto scrollbar-none no-print shadow-xs">
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -293,13 +293,13 @@ export function CustomerPortalPage() {
                 setSelectedOrderDetail(null);
                 navigate(item.path);
               }}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+              className={`lg:w-full flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === item.id
                   ? 'bg-[#6EB8E1] text-[#132235] font-bold'
                   : 'text-[#132235]/80 hover:bg-[#D6E6F2]/50 hover:text-[#132235]'
               }`}
             >
-              <span className="inline-flex items-center gap-2.5">
+              <span className="inline-flex items-center gap-2 sm:gap-2.5">
                 {item.icon}
                 {item.label}
               </span>
@@ -321,26 +321,26 @@ export function CustomerPortalPage() {
           {/* 1. OVERVIEW TAB */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-5 shadow-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-5 shadow-xs">
                   <p className="text-xs text-[#132235]/65">Total Orders</p>
                   <p className="font-mono text-2xl font-bold text-[#132235] mt-1 tabular-nums">
                     {overview?.stats?.totalOrders ?? 0}
                   </p>
                 </div>
-                <div className="bg-[#D6E6F2]/40 border border-[#6EB8E1]/35 rounded-2xl p-5">
+                <div className="bg-[#D6E6F2]/40 border border-[#6EB8E1]/35 rounded-2xl p-4 sm:p-5">
                   <p className="text-xs text-[#132235]/70">Active In-Progress</p>
                   <p className="font-mono text-2xl font-bold text-[#1B6B99] mt-1 tabular-nums">
                     {overview?.stats?.activeOrders ?? 0}
                   </p>
                 </div>
-                <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-5 shadow-xs">
+                <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-5 shadow-xs">
                   <p className="text-xs text-[#132235]/65">Delivered Orders</p>
                   <p className="font-mono text-2xl font-bold text-[#132235] mt-1 tabular-nums">
                     {overview?.stats?.completedOrders ?? 0}
                   </p>
                 </div>
-                <div className="bg-[#C8ABE6]/25 border border-[#C8ABE6]/50 rounded-2xl p-5">
+                <div className="bg-[#C8ABE6]/25 border border-[#C8ABE6]/50 rounded-2xl p-4 sm:p-5">
                   <p className="text-xs text-[#132235]/70">Pending Payments</p>
                   <p className="font-mono text-2xl font-bold text-[#132235] mt-1 tabular-nums">
                     {overview?.stats?.pendingPayments ?? 0}
@@ -349,8 +349,8 @@ export function CustomerPortalPage() {
               </div>
 
               {/* Recent Purchases */}
-              <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-4 shadow-xs">
-                <div className="flex items-center justify-between">
+              <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-4 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="font-display text-lg font-bold text-[#132235]">Recent Purchases</h2>
                     <p className="text-xs text-[#132235]/65">
@@ -420,7 +420,7 @@ export function CustomerPortalPage() {
                       <ArrowLeft className="w-4 h-4" />
                       Back to All Orders
                     </button>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => {
@@ -453,7 +453,7 @@ export function CustomerPortalPage() {
                   />
 
                   {/* Tax Invoice Card */}
-                  <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs">
+                  <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-8 space-y-6 shadow-xs">
                     <div className="flex flex-wrap justify-between gap-4 pb-5 border-b border-[#D6E6F2]">
                       <div className="space-y-1.5">
                         <BrandLogo storeName={settings.storeName} logoUrl={settings.logoUrl} size="sm" />
@@ -492,35 +492,37 @@ export function CustomerPortalPage() {
                       </div>
                     </div>
 
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="border-b border-slate-200 text-xs text-slate-500 text-left">
-                          <th className="pb-2.5">Product</th>
-                          <th className="pb-2.5">SKU</th>
-                          <th className="pb-2.5 text-right">Qty</th>
-                          <th className="pb-2.5 text-right">Unit Price</th>
-                          <th className="pb-2.5 text-right">Line Total</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {selectedOrderDetail.items.map((it: any) => (
-                          <tr key={it.id}>
-                            <td className="py-3 pr-3">
-                              <p className="font-semibold text-slate-900">{it.product_title}</p>
-                              {it.variation_label && <p className="text-xs text-slate-500">{it.variation_label}</p>}
-                            </td>
-                            <td className="py-3 font-mono text-xs text-slate-500">{it.sku}</td>
-                            <td className="py-3 text-right font-mono tabular-nums">{it.quantity}</td>
-                            <td className="py-3 text-right font-mono tabular-nums">
-                              {formatMoney(Number(it.unit_price), settings.currencySymbol)}
-                            </td>
-                            <td className="py-3 text-right font-mono font-semibold tabular-nums">
-                              {formatMoney(Number(it.line_total), settings.currencySymbol)}
-                            </td>
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[520px] text-xs sm:text-sm">
+                        <thead>
+                          <tr className="border-b border-slate-200 text-xs text-slate-500 text-left">
+                            <th className="pb-2.5">Product</th>
+                            <th className="pb-2.5">SKU</th>
+                            <th className="pb-2.5 text-right">Qty</th>
+                            <th className="pb-2.5 text-right">Unit Price</th>
+                            <th className="pb-2.5 text-right">Line Total</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {selectedOrderDetail.items.map((it: any) => (
+                            <tr key={it.id}>
+                              <td className="py-3 pr-3">
+                                <p className="font-semibold text-slate-900">{it.product_title}</p>
+                                {it.variation_label && <p className="text-xs text-slate-500">{it.variation_label}</p>}
+                              </td>
+                              <td className="py-3 font-mono text-xs text-slate-500">{it.sku}</td>
+                              <td className="py-3 text-right font-mono tabular-nums">{it.quantity}</td>
+                              <td className="py-3 text-right font-mono tabular-nums">
+                                {formatMoney(Number(it.unit_price), settings.currencySymbol)}
+                              </td>
+                              <td className="py-3 text-right font-mono font-semibold tabular-nums">
+                                {formatMoney(Number(it.line_total), settings.currencySymbol)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
 
                     <div className="max-w-xs ml-auto space-y-1.5 text-xs pt-4 border-t border-slate-200">
                       <div className="flex justify-between text-slate-600">
@@ -673,8 +675,8 @@ export function CustomerPortalPage() {
                     placeholder="Describe your question or issue..."
                     className="w-full px-3 py-2 text-xs bg-[#FFFFFF] border border-[#D6E6F2] rounded-lg focus:outline-none focus:border-[#6EB8E1]"
                   />
-                  <div className="flex items-center justify-between gap-2">
-                    <label className="inline-flex items-center gap-1.5 text-xs text-[#132235] bg-[#D6E6F2]/60 hover:bg-[#D6E6F2] px-3 py-1.5 rounded-lg cursor-pointer truncate max-w-[180px] transition-colors">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="inline-flex items-center gap-1.5 text-xs text-[#132235] bg-[#D6E6F2]/60 hover:bg-[#D6E6F2] px-3 py-1.5 rounded-lg cursor-pointer truncate max-w-full min-w-0 transition-colors">
                       <Paperclip className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">{newAttachment ? newAttachment.name : 'Attach File'}</span>
                       <input
@@ -725,7 +727,7 @@ export function CustomerPortalPage() {
               </div>
 
               {/* Ticket Conversation Thread */}
-              <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 min-h-[420px] flex flex-col justify-between shadow-xs">
+              <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 min-h-[420px] flex flex-col justify-between shadow-xs">
                 {!selectedTicket ? (
                   <div className="my-auto text-center space-y-2 py-16">
                     <FileText className="w-8 h-8 text-[#6EB8E1] mx-auto" />
@@ -738,7 +740,7 @@ export function CustomerPortalPage() {
                   <>
                     <div className="space-y-4">
                       <div className="pb-4 border-b border-[#D6E6F2]">
-                        <div className="flex items-center gap-2 text-xs text-[#132235]/65">
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs text-[#132235]/65">
                           <span className="font-mono font-semibold text-[#132235]">{selectedTicket.ticket_number}</span>
                           <span>·</span>
                           <span className="capitalize">{selectedTicket.category.replace(/_/g, ' ')}</span>
@@ -760,11 +762,11 @@ export function CustomerPortalPage() {
                               key={m.id}
                               className={`p-3.5 rounded-xl text-xs space-y-1.5 ${
                                 isAdminMsg
-                                  ? 'bg-[#C8ABE6]/25 border border-[#C8ABE6]/60 ml-4'
-                                  : 'bg-[#D6E6F2]/40 border border-[#D6E6F2] mr-4'
+                                  ? 'bg-[#C8ABE6]/25 border border-[#C8ABE6]/60 ml-2 sm:ml-4'
+                                  : 'bg-[#D6E6F2]/40 border border-[#D6E6F2] mr-2 sm:mr-4'
                               }`}
                             >
-                              <div className="flex items-center justify-between text-[11px] text-[#132235]/65">
+                              <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[#132235]/65">
                                 <span className="font-semibold text-[#132235]">
                                   {m.sender_name} {isAdminMsg ? '(Concierge Support)' : '(You)'}
                                 </span>
@@ -804,10 +806,10 @@ export function CustomerPortalPage() {
                         placeholder="Write a reply to customer support..."
                         className="w-full px-3 py-2 text-xs bg-[#FFFFFF] border border-[#D6E6F2] rounded-xl focus:outline-none focus:border-[#6EB8E1]"
                       />
-                      <div className="flex items-center justify-between gap-2">
-                        <label className="inline-flex items-center gap-1.5 text-xs text-[#132235] bg-[#D6E6F2]/60 hover:bg-[#D6E6F2] px-3 py-1.5 rounded-lg cursor-pointer transition-colors">
-                          <Paperclip className="w-3.5 h-3.5" />
-                          {replyFile ? replyFile.name : 'Attach Screenshot'}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="inline-flex items-center gap-1.5 max-w-full min-w-0 text-xs text-[#132235] bg-[#D6E6F2]/60 hover:bg-[#D6E6F2] px-3 py-1.5 rounded-lg cursor-pointer transition-colors">
+                          <Paperclip className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">{replyFile ? replyFile.name : 'Attach Screenshot'}</span>
                           <input
                             type="file"
                             onChange={(e) => setReplyFile(e.target.files?.[0] || null)}
@@ -831,14 +833,14 @@ export function CustomerPortalPage() {
 
           {/* 4. NOTIFICATIONS TAB */}
           {activeTab === 'notifications' && (
-            <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-4 shadow-xs">
+            <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-4 shadow-xs">
               <h2 className="font-display text-xl font-bold text-[#132235]">Order &amp; Support Notifications</h2>
               {notifications.length === 0 ? (
                 <p className="text-xs text-[#132235]/65 py-8 text-center">No notifications yet.</p>
               ) : (
                 <div className="divide-y divide-[#D6E6F2]">
                   {notifications.map((n) => (
-                    <div key={n.id} className="py-3.5 flex items-start justify-between gap-4">
+                    <div key={n.id} className="py-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-4">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           {!n.is_read && <span className="w-2 h-2 rounded-full bg-[#C8ABE6]" />}
@@ -871,7 +873,7 @@ export function CustomerPortalPage() {
           {activeTab === 'settings' && (
             <form
               onSubmit={handleSaveProfile}
-              className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs"
+              className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-8 space-y-6 shadow-xs"
             >
               <div>
                 <h2 className="font-display text-xl font-bold text-[#132235]">Account Information &amp; Saved Address</h2>

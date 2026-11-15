@@ -107,12 +107,13 @@ export function BrandLogo({
 
   const svgHeightClass =
     size === 'sm'
-      ? 'h-[15px] sm:h-[16px]'
+      ? 'h-[12px] min-[360px]:h-[14px] sm:h-[16px]'
       : size === 'lg'
-      ? 'h-[21px] sm:h-[25px]'
-      : 'h-[15px] sm:h-[20px] md:h-[22px]';
+      ? 'h-[18px] min-[380px]:h-[21px] sm:h-[25px]'
+      : 'h-[12px] min-[360px]:h-[14px] min-[410px]:h-[16px] sm:h-[20px] md:h-[22px]';
 
-  const fallbackTextSize = size === 'sm' ? 'text-base' : size === 'lg' ? 'text-2xl' : 'text-lg sm:text-xl';
+  const fallbackTextSize =
+    size === 'sm' ? 'text-sm sm:text-base' : size === 'lg' ? 'text-xl sm:text-2xl' : 'text-base sm:text-xl';
 
   return (
     <span className={`inline-flex flex-col justify-center whitespace-nowrap shrink-0 select-none ${className}`}>
@@ -121,7 +122,7 @@ export function BrandLogo({
           src={logoUrl}
           alt={resolvedName}
           referrerPolicy="no-referrer"
-          className={`${svgHeightClass} w-auto object-contain`}
+          className={`${svgHeightClass} w-auto max-w-[46vw] sm:max-w-none object-contain`}
         />
       ) : isDefaultName ? (
         <svg
@@ -297,21 +298,21 @@ export function ProductCard({ product }: { product: Product }) {
         </button>
       </div>
 
-      <div className="flex flex-col flex-1 p-5">
+      <div className="flex flex-col flex-1 p-4 sm:p-5 min-w-0">
         {/* Clean unboxed metadata with typographic separator */}
-        <div className="flex items-center gap-2 text-xs text-slate-500 mb-1.5">
-          <span className="truncate">{product.categoryName}</span>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mb-1.5 min-w-0">
+          <span className="truncate max-w-[14ch] sm:max-w-none">{product.categoryName}</span>
           {product.ratingAvg > 0 && (
             <>
               <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1 tabular-nums text-[#132235] font-medium">
+              <span className="inline-flex items-center gap-1 tabular-nums text-[#132235] font-medium shrink-0">
                 <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                 {product.ratingAvg.toFixed(1)}
               </span>
             </>
           )}
           <span aria-hidden="true">·</span>
-          <span className={product.inStock ? 'text-emerald-700 font-medium' : 'text-rose-600 font-medium'}>
+          <span className={`${product.inStock ? 'text-emerald-700 font-medium' : 'text-rose-600 font-medium'} shrink-0`}>
             {product.inStock ? `${product.stockQuantity} in stock` : 'Out of stock'}
           </span>
         </div>
@@ -325,8 +326,8 @@ export function ProductCard({ product }: { product: Product }) {
 
         <p className="text-xs text-slate-500 line-clamp-2 mb-4 flex-1">{product.shortDescription}</p>
 
-        <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#D6E6F2]/70 mt-auto">
-          <div className="flex items-baseline gap-2 font-mono tabular-nums">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#D6E6F2]/70 mt-auto">
+          <div className="flex items-baseline gap-2 font-mono tabular-nums min-w-0">
             <span className="text-base font-semibold text-[#132235]">
               {formatMoney(product.effectivePrice, settings.currencySymbol)}
             </span>
@@ -341,7 +342,7 @@ export function ProductCard({ product }: { product: Product }) {
             type="button"
             disabled={!product.inStock}
             onClick={() => addToCart(product, 1, null, true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg bg-[#6EB8E1] text-[#132235] hover:bg-[#C8ABE6] disabled:bg-[#D6E6F2]/60 disabled:text-slate-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-bold rounded-lg bg-[#6EB8E1] text-[#132235] hover:bg-[#C8ABE6] disabled:bg-[#D6E6F2]/60 disabled:text-slate-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             {product.productType === 'variable' ? 'Quick Add' : 'Add to Cart'}
@@ -389,17 +390,17 @@ export function OrderTrackingTimeline({
     : Math.max(8, Math.round(((Math.max(0, activeIdx) + 1) / TRACKING_MILESTONES.length) * 100));
 
   return (
-    <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-5 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
           <p className="text-xs font-medium text-slate-500">Current Fulfillment Status</p>
           <div className="flex items-center gap-2.5 mt-1">
             {isTerminated ? (
-              <XCircle className="w-5 h-5 text-rose-600" />
+              <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
             ) : (
-              <Truck className="w-5 h-5 text-[#1B6B99]" />
+              <Truck className="w-5 h-5 text-[#1B6B99] shrink-0" />
             )}
-            <h3 className="text-lg font-bold text-[#132235]">
+            <h3 className="text-base sm:text-lg font-bold text-[#132235]">
               {ORDER_STATUS_LABELS[status] || status}
             </h3>
           </div>
@@ -411,22 +412,24 @@ export function OrderTrackingTimeline({
         </div>
 
         {shipment && !isTerminated && (
-          <div className="text-left sm:text-right space-y-1">
+          <div className="text-left sm:text-right space-y-1 min-w-0">
             {shipment.estimatedDeliveryDate && status !== 'delivered' && (
-              <div className="text-sm font-semibold text-[#132235]">
-                Estimated Delivery:{' '}
-                <span className="text-[#1B6B99] font-mono tabular-nums">
-                  {new Date(shipment.estimatedDeliveryDate).toLocaleDateString()}
+              <div className="text-xs sm:text-sm font-semibold text-[#132235] flex flex-wrap sm:justify-end gap-x-2">
+                <span>
+                  Estimated Delivery:{' '}
+                  <span className="text-[#1B6B99] font-mono tabular-nums">
+                    {new Date(shipment.estimatedDeliveryDate).toLocaleDateString()}
+                  </span>
                 </span>
                 {shipment.remainingDays !== null && shipment.remainingDays !== undefined && (
-                  <span className="ml-2 text-xs font-medium text-emerald-700">
+                  <span className="text-xs font-medium text-emerald-700">
                     ({shipment.remainingDays === 0 ? 'Arriving today' : `${shipment.remainingDays}d remaining`})
                   </span>
                 )}
               </div>
             )}
             {shipment.shippingProvider && (
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-slate-600 break-words">
                 Carrier: <span className="font-medium text-[#132235]">{shipment.shippingProvider}</span>
                 {shipment.trackingNumber && (
                   <>
@@ -436,12 +439,12 @@ export function OrderTrackingTimeline({
                         href={shipment.trackingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-mono font-semibold text-[#1B6B99] underline"
+                        className="font-mono font-semibold text-[#1B6B99] underline break-all"
                       >
                         {shipment.trackingNumber}
                       </a>
                     ) : (
-                      <span className="font-mono font-semibold text-[#132235]">{shipment.trackingNumber}</span>
+                      <span className="font-mono font-semibold text-[#132235] break-all">{shipment.trackingNumber}</span>
                     )}
                   </>
                 )}
@@ -464,7 +467,7 @@ export function OrderTrackingTimeline({
             />
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3">
             {TRACKING_MILESTONES.map((step, idx) => {
               const completed = idx <= activeIdx;
               const isCurrent = idx === activeIdx;

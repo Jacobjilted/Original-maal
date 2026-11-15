@@ -283,13 +283,13 @@ export function HomePage() {
         onMouseEnter={() => setIsHeroPaused(true)}
         onMouseLeave={() => setIsHeroPaused(false)}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10 lg:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-stretch">
             {/* Left Column: Dynamic Campaign Copy, CTA, 6-Product Switcher & Store Contact */}
-            <div className="lg:col-span-6 flex flex-col justify-between space-y-8">
-              <div className="space-y-5 pt-1 lg:pt-4">
-                <div className="flex items-center gap-2 text-xs font-medium text-[#1B6B99]">
-                  <span className="font-mono tabular-nums font-semibold">
+            <div className="lg:col-span-6 flex flex-col justify-between space-y-6 sm:space-y-8">
+              <div className="space-y-4 sm:space-y-5 pt-1 lg:pt-4">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-[#1B6B99]">
+                  <span className="font-mono tabular-nums font-semibold shrink-0">
                     {String(activeSlideIndex + 1).padStart(2, '0')} / {String(HERO_SLIDES.length).padStart(2, '0')}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -307,7 +307,7 @@ export function HomePage() {
                   >
                     <h1
                       className="font-display font-bold text-[#132235] tracking-tight leading-[1.06] max-w-xl"
-                      style={{ fontSize: 'clamp(2.35rem, 4.3vw, 3.75rem)', textWrap: 'balance' }}
+                      style={{ fontSize: 'clamp(1.85rem, 4.3vw, 3.75rem)', textWrap: 'balance' }}
                     >
                       {activeSlide.headline}
                     </h1>
@@ -350,7 +350,7 @@ export function HomePage() {
               </div>
 
               {/* Bottom Store Handle & Live Phone Bar */}
-              <div className="flex flex-wrap items-center gap-6 pt-4 text-xs sm:text-sm text-[#132235]/80">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-2 sm:pt-4 text-xs sm:text-sm text-[#132235]/80">
                 <Link
                   to="/page/contact-us"
                   className="inline-flex items-center gap-2.5 hover:text-[#132235] transition-colors whitespace-nowrap shrink-0"
@@ -374,10 +374,10 @@ export function HomePage() {
             </div>
 
             {/* Right Column: Dual Tall Rounded Portrait Frames + Instant Add-to-Cart Bar */}
-            <div className="lg:col-span-6 flex flex-col justify-between gap-5">
-              <div className="grid grid-cols-12 gap-3.5 sm:gap-4 items-stretch">
+            <div className="lg:col-span-6 flex flex-col justify-between gap-4 sm:gap-5">
+              <div className="grid grid-cols-12 gap-2.5 sm:gap-4 items-stretch">
                 {/* Primary Portrait Frame */}
-                <div className="col-span-8 sm:col-span-7 relative rounded-[2rem] border-[1.5px] border-[#132235]/80 overflow-hidden bg-[#D6E6F2] aspect-[3/4] shadow-xs">
+                <div className="col-span-8 sm:col-span-7 relative rounded-2xl sm:rounded-[2rem] border-[1.5px] border-[#132235]/80 overflow-hidden bg-[#D6E6F2] aspect-[3/4] shadow-xs">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={activeSlide.primaryImage}
@@ -403,7 +403,7 @@ export function HomePage() {
                   type="button"
                   onClick={goToNextSlide}
                   aria-label="Advance to next featured product slide"
-                  className="col-span-4 sm:col-span-5 relative rounded-[2rem] border-[1.5px] border-[#132235]/80 overflow-hidden bg-[#C8ABE6]/35 shadow-xs group cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#132235]"
+                  className="col-span-4 sm:col-span-5 relative rounded-2xl sm:rounded-[2rem] border-[1.5px] border-[#132235]/80 overflow-hidden bg-[#C8ABE6]/35 shadow-xs group cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#132235]"
                 >
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -426,8 +426,8 @@ export function HomePage() {
 
               {/* Contiguous Product Title, Price & Add to Cart Strip + Rotating Progress Rule */}
               <div className="space-y-3 pt-1">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="min-w-0">
+                <div className="flex flex-wrap min-[350px]:flex-nowrap items-center justify-between gap-3 sm:gap-4">
+                  <div className="min-w-0 flex-1">
                     <Link
                       to={heroProductUrl}
                       className="block text-sm font-medium text-[#132235]/80 hover:text-[#1B6B99] transition-colors truncate"
@@ -435,7 +435,7 @@ export function HomePage() {
                       {heroDisplayTitle}
                     </Link>
                     <div className="flex items-baseline gap-2.5 mt-0.5 font-mono tabular-nums">
-                      <span className="text-xl sm:text-2xl font-bold text-[#132235]">
+                      <span className="text-lg sm:text-2xl font-bold text-[#132235]">
                         {formatMoney(heroDisplayPrice, settings.currencySymbol)}
                       </span>
                       {activeHeroProduct && activeHeroProduct.regularPrice > activeHeroProduct.effectivePrice && (
@@ -449,7 +449,7 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={handleHeroAddToCart}
-                    className="px-6 py-3 bg-[#132235] hover:bg-[#6EB8E1] text-[#FFFFFF] hover:text-[#132235] text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+                    className="px-4 sm:px-6 py-2.5 sm:py-3 bg-[#132235] hover:bg-[#6EB8E1] text-[#FFFFFF] hover:text-[#132235] text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
                   >
                     Add to Cart
                   </button>
@@ -474,7 +474,7 @@ export function HomePage() {
           </div>
 
           {/* Full-Width 4-Column Trust & Fulfillment Strip Below Hero */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-10 pt-8 border-t border-[#132235]/10 text-sm">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-8 sm:mt-10 pt-6 sm:pt-8 border-t border-[#132235]/10 text-sm">
             <div className="flex items-start gap-3">
               <Truck className="w-5 h-5 text-[#1B6B99] shrink-0 mt-0.5" />
               <div>
@@ -508,8 +508,8 @@ export function HomePage() {
       </section>
 
       {/* 2. Interactive Collection Showcase (Featured / Best Sellers / New / Trending / Offers) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6 mb-8 sm:mb-10">
           <div>
             <p className="text-xs font-semibold text-[#1B6B99] mb-1">100% Genuine Catalog</p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#132235]">
@@ -518,7 +518,7 @@ export function HomePage() {
           </div>
 
           {/* Interactive Segmented Filter Controls */}
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-[#D6E6F2]/75 rounded-xl border border-[#6EB8E1]/25">
+          <div className="flex items-center gap-1 p-1 bg-[#D6E6F2]/75 rounded-xl border border-[#6EB8E1]/25 overflow-x-auto max-w-full scrollbar-none">
             {COLLECTION_TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -560,9 +560,9 @@ export function HomePage() {
       </section>
 
       {/* 3. Category-Based Department Spotlights + Promotional Discount Banner */}
-      <section className="bg-[#D6E6F2]/45 border-y border-[#D6E6F2] py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="flex items-end justify-between gap-4">
+      <section className="bg-[#D6E6F2]/45 border-y border-[#D6E6F2] py-12 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-9 sm:space-y-12">
+          <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
             <div>
               <p className="text-xs font-semibold text-[#1B6B99] mb-1">Shop by Category</p>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#132235]">
@@ -577,7 +577,7 @@ export function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 min-[460px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {categories.map((cat) => (
               <Link
                 key={cat.id}
@@ -603,30 +603,30 @@ export function HomePage() {
           </div>
 
           {/* Promotional Sales & Coupon Banner */}
-          <div className="rounded-2xl bg-gradient-to-r from-[#C8ABE6]/75 via-[#D6E6F2] to-[#6EB8E1]/75 border border-[#6EB8E1]/45 text-[#132235] p-8 lg:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="rounded-2xl bg-gradient-to-r from-[#C8ABE6]/75 via-[#D6E6F2] to-[#6EB8E1]/75 border border-[#6EB8E1]/45 text-[#132235] p-5 sm:p-8 lg:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 sm:gap-6">
             <div className="space-y-2 max-w-2xl">
               <p className="text-xs font-semibold text-[#1B6B99]">
                 Welcome Offer · Genuine Original Accessories
               </p>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#132235]">
+              <h3 className="font-display text-xl sm:text-3xl font-bold text-[#132235]">
                 Take 15% Off Your First Original Maal Order Over $25
               </h3>
               <p className="text-sm text-[#132235]/80">
                 Bundle original AirPods, wireless Bluetooth headphones, portable speakers, fast adapters, power banks, or braided cables and apply your welcome code at checkout.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto shrink-0">
               <button
                 type="button"
                 onClick={handleCopyCoupon}
-                className="px-5 py-3 rounded-xl bg-[#FFFFFF] border border-[#6EB8E1]/50 text-[#132235] font-mono text-sm font-bold inline-flex items-center gap-2 hover:bg-[#D6E6F2] transition-colors cursor-pointer shadow-xs"
+                className="w-full sm:w-auto justify-center px-5 py-3 rounded-xl bg-[#FFFFFF] border border-[#6EB8E1]/50 text-[#132235] font-mono text-sm font-bold inline-flex items-center gap-2 hover:bg-[#D6E6F2] transition-colors cursor-pointer shadow-xs"
               >
                 {copiedCode ? <Check className="w-4 h-4 text-emerald-600" /> : null}
                 {copiedCode ? 'COPIED: WELCOME15' : 'CODE: WELCOME15'}
               </button>
               <Link
                 to="/shop"
-                className="px-5 py-3 rounded-xl bg-[#6EB8E1] hover:bg-[#FFFFFF] text-[#132235] text-sm font-bold transition-colors whitespace-nowrap shadow-xs"
+                className="w-full sm:w-auto text-center px-5 py-3 rounded-xl bg-[#6EB8E1] hover:bg-[#FFFFFF] text-[#132235] text-sm font-bold transition-colors whitespace-nowrap shadow-xs"
               >
                 Redeem Now
               </Link>
@@ -636,7 +636,7 @@ export function HomePage() {
       </section>
 
       {/* 4. Attributable Customer Testimonials & Latest CMS Editorial Journal */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-20">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-14 sm:space-y-20">
         {/* Testimonials */}
         <div>
           <div className="mb-10">
@@ -670,7 +670,7 @@ export function HomePage() {
         {/* Latest Blog Posts from Tiptap CMS */}
         {latestPosts.length > 0 && (
           <div>
-            <div className="flex items-end justify-between gap-4 mb-10">
+            <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4 mb-8 sm:mb-10">
               <div>
                 <p className="text-xs font-semibold text-[#1B6B99] mb-1">From the Editorial CMS</p>
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#132235]">
@@ -725,10 +725,10 @@ export function HomePage() {
         )}
 
         {/* Newsletter Dispatch Capture */}
-        <div className="bg-[#D6E6F2]/75 border border-[#6EB8E1]/45 text-[#132235] rounded-2xl p-8 lg:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        <div className="bg-[#D6E6F2]/75 border border-[#6EB8E1]/45 text-[#132235] rounded-2xl p-5 sm:p-8 lg:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 sm:gap-8">
           <div className="max-w-xl space-y-2">
             <p className="text-xs font-semibold text-[#1B6B99]">Original Maal Product Updates</p>
-            <h3 className="font-display text-2xl font-bold text-[#132235]">
+            <h3 className="font-display text-xl sm:text-2xl font-bold text-[#132235]">
               Early Access to Restocks &amp; Bundle Offers
             </h3>
             <p className="text-sm text-slate-600">
@@ -742,7 +742,7 @@ export function HomePage() {
               value={newsletterEmail}
               onChange={(e) => setNewsletterEmail(e.target.value)}
               placeholder="you@example.com"
-              className="sm:w-72 px-4 py-3 text-sm bg-[#FFFFFF] border border-[#6EB8E1]/60 rounded-xl text-[#132235] placeholder:text-slate-400 focus:outline-none focus:border-[#6EB8E1]"
+              className="w-full sm:w-72 min-w-0 px-4 py-3 text-sm bg-[#FFFFFF] border border-[#6EB8E1]/60 rounded-xl text-[#132235] placeholder:text-slate-400 focus:outline-none focus:border-[#6EB8E1]"
             />
             <button
               type="submit"

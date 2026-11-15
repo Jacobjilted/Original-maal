@@ -208,11 +208,11 @@ export function CheckoutPage() {
   const activeGatewayObj = paymentGateways.find((g) => g.gateway_code === selectedGateway);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
       <SEOHead title={`Secure Checkout — ${settings.storeName}`} />
 
-      <div className="mb-8">
-        <h1 className="font-display text-3xl font-bold text-[#132235]">Secure Checkout</h1>
+      <div className="mb-6 sm:mb-8">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#132235]">Secure Checkout</h1>
         {!user && (
           <p className="text-xs text-[#132235]/75 mt-1">
             Checking out as a guest? No password needed right now—we’ll automatically associate your order and send a secure 1-click account activation link after purchase.{' '}
@@ -223,10 +223,10 @@ export function CheckoutPage() {
         )}
       </div>
 
-      <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <div className="lg:col-span-7 space-y-6">
+      <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 items-start">
+        <div className="lg:col-span-7 space-y-5 sm:space-y-6">
           {/* Contact Information */}
-          <section className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-4 shadow-xs">
+          <section className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-4 shadow-xs">
             <h2 className="font-display text-lg font-bold text-[#132235]">1. Contact Information</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
@@ -266,7 +266,7 @@ export function CheckoutPage() {
           </section>
 
           {/* Shipping & Billing Details */}
-          <section className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-4 shadow-xs">
+          <section className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-4 shadow-xs">
             <h2 className="font-display text-lg font-bold text-[#132235]">2. Shipping &amp; Billing Address</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
@@ -362,7 +362,7 @@ export function CheckoutPage() {
           </section>
 
           {/* Shipping Method */}
-          <section className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-3 shadow-xs">
+          <section className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-3 shadow-xs">
             <h2 className="font-display text-lg font-bold text-[#132235]">3. Delivery Method</h2>
             <div className="space-y-2.5">
               {shippingMethods.map((sm) => {
@@ -371,26 +371,26 @@ export function CheckoutPage() {
                 return (
                   <label
                     key={sm.id}
-                    className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-colors ${
+                    className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors ${
                       selectedShippingId === sm.id ? 'border-[#6EB8E1] bg-[#D6E6F2]/45' : 'border-[#D6E6F2] hover:border-[#6EB8E1]/60'
                     }`}
                   >
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
                       <input
                         type="radio"
                         name="shippingMethod"
                         checked={selectedShippingId === sm.id}
                         onChange={() => setSelectedShippingId(sm.id)}
-                        className="mt-1 accent-[#6EB8E1]"
+                        className="mt-1 accent-[#6EB8E1] shrink-0"
                       />
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-sm font-semibold text-[#132235]">{sm.name}</p>
                         <p className="text-xs text-[#132235]/65">
                           {sm.description} ({sm.estimated_days_min}–{sm.estimated_days_max} business days)
                         </p>
                       </div>
                     </div>
-                    <span className="text-sm font-mono font-semibold text-[#132235] tabular-nums">
+                    <span className="text-sm font-mono font-semibold text-[#132235] tabular-nums shrink-0">
                       {isFree ? 'FREE' : formatMoney(Number(sm.base_fee), settings.currencySymbol)}
                     </span>
                   </label>
@@ -400,8 +400,8 @@ export function CheckoutPage() {
           </section>
 
           {/* Payment Method */}
-          <section className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-4 shadow-xs">
-            <div className="flex items-center justify-between">
+          <section className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-4 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-lg font-bold text-[#132235]">4. Payment Method</h2>
               <span className="inline-flex items-center gap-1 text-xs text-[#1B6B99] font-semibold">
                 <Lock className="w-3.5 h-3.5" />
@@ -448,7 +448,7 @@ export function CheckoutPage() {
         </div>
 
         {/* Right Column: Order Summary, Coupon & Submit */}
-        <aside className="lg:col-span-5 bg-[#D6E6F2]/40 border border-[#6EB8E1]/35 rounded-2xl p-6 space-y-5 lg:sticky lg:top-24">
+        <aside className="lg:col-span-5 bg-[#D6E6F2]/40 border border-[#6EB8E1]/35 rounded-2xl p-4 sm:p-6 space-y-5 lg:sticky lg:top-24">
           <h2 className="font-display text-lg font-bold text-[#132235]">Order Summary</h2>
 
           <div className="divide-y divide-[#6EB8E1]/20 max-h-72 overflow-y-auto pr-1">
@@ -462,7 +462,7 @@ export function CheckoutPage() {
                   {item.variationLabel && <p className="text-[11px] text-[#132235]/65">{item.variationLabel}</p>}
                   <p className="text-[11px] font-mono text-[#132235]/65">Qty: {item.quantity}</p>
                 </div>
-                <span className="text-xs font-mono font-semibold text-[#132235] tabular-nums">
+                <span className="text-xs font-mono font-semibold text-[#132235] tabular-nums shrink-0">
                   {formatMoney(item.unitPrice * item.quantity, settings.currencySymbol)}
                 </span>
               </div>
@@ -473,20 +473,20 @@ export function CheckoutPage() {
           <div className="pt-2 space-y-2">
             <label className="block text-xs font-semibold text-[#132235]">Promo / Coupon Code</label>
             <div className="flex gap-2">
-              <div className="relative flex-1">
+              <div className="relative flex-1 min-w-0">
                 <Tag className="w-3.5 h-3.5 text-[#1B6B99] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                  placeholder="Try WELCOME15 or ORIGINAL25"
+                  placeholder="WELCOME15"
                   className="w-full pl-8 pr-3 py-2 text-xs font-mono bg-[#FFFFFF] border border-[#6EB8E1]/40 rounded-lg uppercase focus:outline-none focus:border-[#6EB8E1]"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleApplyCoupon}
-                className="px-4 py-2 text-xs font-bold bg-[#C8ABE6] text-[#132235] rounded-lg hover:bg-[#6EB8E1] transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-bold bg-[#C8ABE6] text-[#132235] rounded-lg hover:bg-[#6EB8E1] transition-colors cursor-pointer shrink-0"
               >
                 Apply
               </button>
@@ -604,17 +604,17 @@ export function HostedGatewayPage() {
   }
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-14">
-      <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl shadow-lg p-7 space-y-6">
-        <div className="flex items-center justify-between pb-4 border-b border-[#D6E6F2]">
-          <div className="flex items-center gap-2.5">
-            <CreditCard className="w-5 h-5 text-[#1B6B99]" />
-            <div>
-              <h1 className="font-display text-lg font-bold text-[#132235]">{session.gatewayName}</h1>
+    <div className="max-w-lg mx-auto px-4 py-8 sm:py-14">
+      <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl shadow-lg p-5 sm:p-7 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#D6E6F2]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <CreditCard className="w-5 h-5 text-[#1B6B99] shrink-0" />
+            <div className="min-w-0">
+              <h1 className="font-display text-lg font-bold text-[#132235] truncate">{session.gatewayName}</h1>
               <p className="text-xs text-[#132235]/65">Hosted Tokenized Payment Vault ({session.mode.toUpperCase()})</p>
             </div>
           </div>
-          <span className="font-mono text-lg font-bold text-[#132235] tabular-nums">
+          <span className="font-mono text-lg font-bold text-[#132235] tabular-nums shrink-0">
             {formatMoney(session.amount, settings.currencySymbol)}
           </span>
         </div>
@@ -696,26 +696,26 @@ export function OrderConfirmationPage() {
   );
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-12 space-y-6 sm:space-y-8">
       <SEOHead title={`Order Confirmed ${order.orderNumber} — ${settings.storeName}`} />
 
       {/* Confirmation Hero */}
-      <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 sm:p-8 space-y-4 shadow-xs">
+      <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-8 space-y-4 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-3 min-w-0">
             <CheckCircle2 className="w-7 h-7 text-[#1B6B99] shrink-0 mt-0.5" />
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold text-[#1B6B99]">Order Successfully Recorded</p>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#132235] mt-0.5">
+              <h1 className="font-display text-xl sm:text-3xl font-bold text-[#132235] mt-0.5 break-all">
                 Order #{order.orderNumber}
               </h1>
-              <p className="text-xs text-[#132235]/65 mt-1">
+              <p className="text-xs text-[#132235]/65 mt-1 break-words">
                 Confirmation &amp; receipt dispatched to <strong>{order.customerEmail}</strong>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 no-print">
+          <div className="flex flex-wrap items-center gap-2 no-print">
             <button
               type="button"
               onClick={() => window.print()}
@@ -770,10 +770,10 @@ export function OrderConfirmationPage() {
       />
 
       {/* Itemized Tax Invoice Summary */}
-      <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs">
-        <div className="flex items-center justify-between pb-4 border-b border-[#D6E6F2]">
+      <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-8 space-y-6 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#D6E6F2]">
           <BrandLogo storeName={settings.storeName} logoUrl={settings.logoUrl} size="sm" />
-          <span className="text-xs font-mono text-[#132235]/65">TAX INVOICE · #{order.orderNumber}</span>
+          <span className="text-xs font-mono text-[#132235]/65 break-all">TAX INVOICE · #{order.orderNumber}</span>
         </div>
         <div className="flex flex-wrap justify-between gap-6 pb-6 border-b border-[#D6E6F2] text-xs text-[#132235]/75">
           <div>
@@ -793,31 +793,33 @@ export function OrderConfirmationPage() {
           </div>
         </div>
 
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-slate-200 text-xs text-slate-500 text-left">
-              <th className="pb-2.5">Item</th>
-              <th className="pb-2.5">SKU</th>
-              <th className="pb-2.5 text-right">Qty</th>
-              <th className="pb-2.5 text-right">Total</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {items.map((it: any) => (
-              <tr key={it.id}>
-                <td className="py-3 pr-4">
-                  <p className="font-semibold text-slate-900">{it.product_title}</p>
-                  {it.variation_label && <p className="text-xs text-slate-500">{it.variation_label}</p>}
-                </td>
-                <td className="py-3 font-mono text-xs text-slate-500">{it.sku}</td>
-                <td className="py-3 text-right font-mono tabular-nums">{it.quantity}</td>
-                <td className="py-3 text-right font-mono font-semibold tabular-nums">
-                  {formatMoney(Number(it.line_total), settings.currencySymbol)}
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[460px] text-xs sm:text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-xs text-slate-500 text-left">
+                <th className="pb-2.5">Item</th>
+                <th className="pb-2.5">SKU</th>
+                <th className="pb-2.5 text-right">Qty</th>
+                <th className="pb-2.5 text-right">Total</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {items.map((it: any) => (
+                <tr key={it.id}>
+                  <td className="py-3 pr-4">
+                    <p className="font-semibold text-slate-900">{it.product_title}</p>
+                    {it.variation_label && <p className="text-xs text-slate-500">{it.variation_label}</p>}
+                  </td>
+                  <td className="py-3 font-mono text-xs text-slate-500">{it.sku}</td>
+                  <td className="py-3 text-right font-mono tabular-nums">{it.quantity}</td>
+                  <td className="py-3 text-right font-mono font-semibold tabular-nums">
+                    {formatMoney(Number(it.line_total), settings.currencySymbol)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         <div className="max-w-xs ml-auto space-y-1.5 text-xs pt-4 border-t border-slate-200">
           <div className="flex justify-between text-slate-600">
@@ -873,18 +875,18 @@ export function PublicTrackOrderPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       <SEOHead title={`Live Order Tracking — ${settings.storeName}`} />
 
       <div className="text-center max-w-xl mx-auto space-y-3">
         <p className="text-xs font-semibold text-[#1B6B99]">Real-Time Fulfillment Tracking</p>
-        <h1 className="font-display text-3xl font-bold text-[#132235]">Track Your Order</h1>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#132235]">Track Your Order</h1>
         <p className="text-sm text-[#132235]/75">
           Enter your order number from your confirmation receipt to view live packing, carrier checkpoints, and estimated delivery timeframes.
         </p>
 
-        <form onSubmit={handleTrack} className="flex items-center gap-2 pt-2">
-          <div className="relative flex-1">
+        <form onSubmit={handleTrack} className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center gap-2 pt-2">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-[#1B6B99] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -897,7 +899,7 @@ export function PublicTrackOrderPage() {
           <button
             type="submit"
             disabled={searching}
-            className="px-6 py-3 text-sm font-bold bg-[#6EB8E1] hover:bg-[#C8ABE6] text-[#132235] rounded-xl transition-colors cursor-pointer"
+            className="px-6 py-3 text-sm font-bold bg-[#6EB8E1] hover:bg-[#C8ABE6] text-[#132235] rounded-xl transition-colors cursor-pointer shrink-0"
           >
             {searching ? 'Checking...' : 'Track'}
           </button>

@@ -74,12 +74,12 @@ export function LoginPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16">
       <SEOHead title={`Sign In — ${settings.storeName}`} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         {/* Left Column: Primary Sign In / Password Recovery */}
-        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-5 sm:p-8 space-y-6">
           <div>
             <p className="text-xs font-semibold text-[#1B6B99] mb-1">{settings.storeName} Account Portal</p>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#132235]">
@@ -111,7 +111,7 @@ export function LoginPage() {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-1 mb-1.5">
                   <label className="text-xs font-semibold text-[#132235]">Password</label>
                   <button
                     type="button"
@@ -148,7 +148,7 @@ export function LoginPage() {
                 <ArrowRight className="w-4 h-4" />
               </button>
 
-              <div className="pt-4 border-t border-[#D6E6F2] flex items-center justify-between text-xs text-slate-600">
+              <div className="pt-4 border-t border-[#D6E6F2] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                 <span>New to {settings.storeName}?</span>
                 <Link to="/register" className="font-semibold text-[#1B6B99] hover:underline">
                   Create Customer Account
@@ -199,7 +199,7 @@ export function LoginPage() {
         </div>
 
         {/* Right Column: Customer Account Benefits & Guest Order Lookup */}
-        <div className="lg:col-span-5 bg-[#D6E6F2]/40 border border-[#D6E6F2] rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="lg:col-span-5 bg-[#D6E6F2]/40 border border-[#D6E6F2] rounded-2xl p-5 sm:p-8 space-y-6">
           <div className="space-y-1.5">
             <p className="text-xs font-semibold text-[#1B6B99]">Customer Benefits</p>
             <h2 className="font-display text-xl font-bold text-[#132235]">
@@ -294,10 +294,10 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-12">
+    <div className="max-w-lg mx-auto px-4 py-8 sm:py-12">
       <SEOHead title={`Create Account — ${settings.storeName}`} />
 
-      <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-5 sm:p-8 space-y-6">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#D6E6F2] text-[#1B6B99] flex items-center justify-center shrink-0">
             <UserPlus className="w-5 h-5" />
@@ -427,10 +427,10 @@ export function ActivateAccountPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto px-4 py-14">
+    <div className="max-w-md mx-auto px-4 py-8 sm:py-14">
       <SEOHead title={`Secure Password Setup — ${settings.storeName}`} />
 
-      <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-5 sm:p-8 space-y-6">
         <div className="flex items-start gap-3">
           <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
           <div>

@@ -259,7 +259,7 @@ export function AdminCmsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 bg-[#D6E6F2]/50 border border-[#D6E6F2] p-1 rounded-xl">
+        <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 bg-[#D6E6F2]/50 border border-[#D6E6F2] p-1 rounded-xl overflow-x-auto max-w-full scrollbar-none">
           {[
             { id: 'posts', label: `Blog Posts (${posts.length})` },
             { id: 'pages', label: `Website Pages (${pages.length})` },
@@ -270,7 +270,7 @@ export function AdminCmsPage() {
               key={t.id}
               type="button"
               onClick={() => setCmsTab(t.id as any)}
-              className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 cmsTab === t.id ? 'bg-[#6EB8E1] text-[#132235] font-bold shadow-xs' : 'text-[#132235]/70 hover:text-[#132235]'
               }`}
             >
@@ -284,21 +284,21 @@ export function AdminCmsPage() {
       {cmsTab === 'posts' && (
         <div className="space-y-4">
           <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
               <input
                 type="search"
                 value={postSearch}
                 onChange={(e) => setPostSearch(e.target.value)}
                 placeholder="Search posts..."
-                className="px-3.5 py-2 text-xs bg-[#D6E6F2]/30 border border-[#D6E6F2] text-[#132235] rounded-xl w-64 focus:outline-none focus:border-[#6EB8E1]"
+                className="px-3.5 py-2 text-xs bg-[#D6E6F2]/30 border border-[#D6E6F2] text-[#132235] rounded-xl w-full sm:w-64 focus:outline-none focus:border-[#6EB8E1]"
               />
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 w-full sm:w-auto">
                 <input
                   type="text"
                   value={newPostCat}
                   onChange={(e) => setNewPostCat(e.target.value)}
                   placeholder="New blog category"
-                  className="px-3 py-2 text-xs border border-[#D6E6F2] text-[#132235] rounded-xl focus:outline-none focus:border-[#6EB8E1]"
+                  className="flex-1 sm:flex-initial min-w-0 px-3 py-2 text-xs border border-[#D6E6F2] text-[#132235] rounded-xl focus:outline-none focus:border-[#6EB8E1]"
                 />
                 <button
                   type="button"
@@ -311,7 +311,7 @@ export function AdminCmsPage() {
                     setNewPostCat('');
                     loadCms();
                   }}
-                  className="px-3 py-2 text-xs font-semibold bg-[#D6E6F2] hover:bg-[#C8ABE6]/60 text-[#132235] rounded-xl cursor-pointer transition-colors"
+                  className="px-3 py-2 text-xs font-semibold bg-[#D6E6F2] hover:bg-[#C8ABE6]/60 text-[#132235] rounded-xl cursor-pointer transition-colors shrink-0"
                 >
                   + Category
                 </button>
@@ -329,7 +329,8 @@ export function AdminCmsPage() {
           </div>
 
           <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl overflow-hidden">
-            <table className="w-full text-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[620px] text-xs">
               <thead>
                 <tr className="bg-[#D6E6F2]/45 border-b border-[#D6E6F2] text-[#132235]/70 text-left">
                   <th className="p-3.5">Article</th>
@@ -395,6 +396,7 @@ export function AdminCmsPage() {
                   ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}
@@ -414,7 +416,8 @@ export function AdminCmsPage() {
           </div>
 
           <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl overflow-hidden">
-            <table className="w-full text-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[600px] text-xs">
               <thead>
                 <tr className="bg-[#D6E6F2]/45 border-b border-[#D6E6F2] text-[#132235]/70 text-left">
                   <th className="p-3.5">Page Title</th>
@@ -461,6 +464,7 @@ export function AdminCmsPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}
@@ -581,10 +585,10 @@ export function AdminCmsPage() {
 
       {/* BLOG POST FULL VISUAL EDITOR MODAL */}
       {postModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#132235]/60 overflow-y-auto p-4 sm:p-6">
+        <div className="fixed inset-0 z-50 bg-[#132235]/60 overflow-y-auto p-2 sm:p-6">
           <form
             onSubmit={handleSavePost}
-            className="bg-[#FFFFFF] border border-[#D6E6F2] max-w-6xl mx-auto rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl my-4"
+            className="bg-[#FFFFFF] border border-[#D6E6F2] max-w-6xl mx-auto rounded-2xl p-4 sm:p-8 space-y-6 shadow-2xl my-2 sm:my-4"
           >
             <div className="flex items-center justify-between pb-4 border-b border-[#D6E6F2]">
               <h2 className="font-display text-xl font-bold text-[#132235]">
@@ -752,10 +756,10 @@ export function AdminCmsPage() {
 
       {/* WEBSITE PAGE VISUAL EDITOR MODAL */}
       {pageModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#132235]/60 overflow-y-auto p-4 sm:p-6">
+        <div className="fixed inset-0 z-50 bg-[#132235]/60 overflow-y-auto p-2 sm:p-6">
           <form
             onSubmit={handleSavePage}
-            className="bg-[#FFFFFF] border border-[#D6E6F2] max-w-5xl mx-auto rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl my-4"
+            className="bg-[#FFFFFF] border border-[#D6E6F2] max-w-5xl mx-auto rounded-2xl p-4 sm:p-8 space-y-6 shadow-2xl my-2 sm:my-4"
           >
             <div className="flex items-center justify-between pb-4 border-b border-[#D6E6F2]">
               <h2 className="font-display text-xl font-bold text-[#132235]">
@@ -931,7 +935,7 @@ export function AdminSupportPage() {
           ))}
         </div>
 
-        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 min-h-[420px] flex flex-col justify-between">
+        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 min-h-[420px] flex flex-col justify-between">
           {!selected ? (
             <div className="my-auto text-center text-xs text-[#132235]/60 py-16">
               Select a customer ticket from the left inbox to inspect and reply.
@@ -940,7 +944,7 @@ export function AdminSupportPage() {
             <>
               <div className="space-y-4">
                 <div className="pb-4 border-b border-[#D6E6F2]">
-                  <p className="text-xs text-[#132235]/65">
+                  <p className="text-xs text-[#132235]/65 break-words">
                     <span className="font-mono font-bold text-[#132235]">{selected.ticket_number}</span> ·{' '}
                     {selected.customer_name} ({selected.customer_email})
                   </p>
@@ -953,11 +957,11 @@ export function AdminSupportPage() {
                       key={m.id}
                       className={`p-3.5 rounded-xl text-xs space-y-1 ${
                         m.sender_role === 'admin'
-                          ? 'bg-[#C8ABE6]/30 border border-[#C8ABE6] ml-6'
-                          : 'bg-[#D6E6F2]/40 border border-[#D6E6F2] mr-6'
+                          ? 'bg-[#C8ABE6]/30 border border-[#C8ABE6] ml-2 sm:ml-6'
+                          : 'bg-[#D6E6F2]/40 border border-[#D6E6F2] mr-2 sm:mr-6'
                       }`}
                     >
-                      <div className="flex justify-between text-[11px] text-[#132235]/65">
+                      <div className="flex flex-wrap justify-between gap-1 text-[11px] text-[#132235]/65">
                         <strong className="text-[#132235]">{m.sender_name}</strong>
                         <span className="font-mono tabular-nums">{new Date(m.created_at).toLocaleString()}</span>
                       </div>
@@ -987,7 +991,7 @@ export function AdminSupportPage() {
                   className="w-full px-3.5 py-2 text-xs border border-[#D6E6F2] text-[#132235] rounded-xl focus:outline-none focus:border-[#6EB8E1]"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <select
                       value={status}
                       onChange={(e) => setStatus(e.target.value)}
@@ -1085,7 +1089,7 @@ export function AdminAnalyticsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={exportAnalyticsCsv}
@@ -1106,7 +1110,7 @@ export function AdminAnalyticsPage() {
       </div>
 
       {/* Period Revenue Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         {[
           { label: '24h Sales', val: s.dailySales },
           { label: '7-Day Sales', val: s.weeklySales },
@@ -1114,9 +1118,9 @@ export function AdminAnalyticsPage() {
           { label: 'Yearly Sales', val: s.yearlySales },
           { label: 'Avg Order Value', val: s.avgOrderValue },
         ].map((card) => (
-          <div key={card.label} className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4">
+          <div key={card.label} className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-3.5 sm:p-4 min-w-0">
             <p className="text-xs text-[#132235]/65">{card.label}</p>
-            <p className="font-mono text-xl font-bold text-[#132235] mt-1 tabular-nums">
+            <p className="font-mono text-base sm:text-xl font-bold text-[#132235] mt-1 tabular-nums truncate">
               {formatMoney(card.val, settings.currencySymbol)}
             </p>
           </div>
@@ -1464,7 +1468,7 @@ export function AdminSettingsPage() {
       </section>
 
       {/* General Store, Direct WhatsApp & Shipping Methods */}
-      <form onSubmit={handleSaveStore} className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 sm:p-8 space-y-6">
+      <form onSubmit={handleSaveStore} className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-8 space-y-6">
         <h2 className="font-display text-lg font-bold text-[#132235]">
           Store Identity, Tax, Shipping &amp; Direct WhatsApp Number
         </h2>
@@ -1566,7 +1570,7 @@ export function AdminSettingsPage() {
         <div className="space-y-2.5 text-xs">
           <p className="font-bold text-[#132235]">Shipping Methods &amp; Free-Delivery Thresholds</p>
           {shippingMethods.map((sm, idx) => (
-            <div key={sm.id} className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-center bg-[#D6E6F2]/30 p-3 rounded-xl border border-[#D6E6F2]">
+            <div key={sm.id} className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-center bg-[#D6E6F2]/30 p-3 rounded-xl border border-[#D6E6F2]">
               <input
                 type="text"
                 value={sm.name}
@@ -1641,7 +1645,7 @@ export function AdminSettingsPage() {
                 Purge Initial Demo Seed Data
               </button>
             ) : (
-              <div className="flex items-center gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="text-rose-700 font-semibold">Remove seeded demo products/orders/posts?</span>
                 <button
                   type="button"
@@ -1767,7 +1771,7 @@ export function AdminRolesPage() {
       </div>
 
       {/* Role Selector & Permission Matrix */}
-      <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-5">
+      <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap gap-2">
             {roles.map((r) => (
@@ -1837,7 +1841,7 @@ export function AdminRolesPage() {
 
       {/* Staff Accounts & Audit Trail */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-4 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-3 text-xs">
+        <div className="lg:col-span-4 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-3 text-xs">
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-[#1B6B99]" />
             <h2 className="font-display text-base font-bold text-[#132235]">Active Staff Directory</h2>
@@ -1846,7 +1850,7 @@ export function AdminRolesPage() {
             {staffUsers.map((u) => (
               <div key={u.id} className="py-2.5">
                 <p className="font-semibold text-[#132235]">{u.full_name || u.email}</p>
-                <p className="text-[#132235]/65">
+                <p className="text-[#132235]/65 break-all">
                   {u.role_name} · <span className="font-mono">{u.email}</span>
                 </p>
               </div>
@@ -1854,11 +1858,11 @@ export function AdminRolesPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-3 text-xs">
+        <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-3 text-xs">
           <h2 className="font-display text-base font-bold text-[#132235]">Immutable Admin Audit Logs</h2>
           <div className="max-h-80 overflow-y-auto divide-y divide-[#D6E6F2]/60">
             {auditLogs.map((log) => (
-              <div key={log.id} className="py-2.5 flex items-start justify-between gap-4">
+              <div key={log.id} className="py-2.5 flex flex-wrap items-start justify-between gap-1 sm:gap-4">
                 <div>
                   <span className="font-mono font-bold text-[#1B6B99]">{log.action}</span>
                   <span className="text-[#132235]/65"> by {log.actor_email || 'System'}</span>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { Filter, RotateCcw, Search, Star } from 'lucide-react';
+import { ChevronDown, Filter, RotateCcw, Search, Star } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { apiFetch } from '../lib/api';
 import { Product } from '../types';
@@ -17,6 +17,7 @@ export function ShopPage() {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const search = searchParams.get('search') || '';
   const collection = searchParams.get('collection') || '';
@@ -84,17 +85,26 @@ export function ShopPage() {
     ? `${activeCategory.name} — ${settings.storeName}`
     : `Shop All Flagship Goods — ${settings.storeName}`;
 
+  const activeFilterCount =
+    (categoryParam ? 1 : 0) +
+    (search ? 1 : 0) +
+    (collection ? 1 : 0) +
+    (minPrice ? 1 : 0) +
+    (maxPrice ? 1 : 0) +
+    (inStock ? 1 : 0) +
+    (minRating ? 1 : 0);
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
       <SEOHead
         title={pageTitle}
         description={activeCategory?.description || settings.tagline}
       />
 
       {/* Breadcrumbs & Header */}
-      <div className="mb-8 pb-6 border-b border-[#D6E6F2] flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-[#D6E6F2] flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <nav className="text-xs text-slate-500 mb-2 flex items-center gap-1.5">
+          <nav className="text-xs text-slate-500 mb-2 flex flex-wrap items-center gap-1.5">
             <Link to="/" className="hover:text-[#132235]">
               Home
             </Link>
@@ -115,7 +125,7 @@ export function ShopPage() {
               </>
             )}
           </nav>
-          <h1 className="font-display text-3xl font-bold text-[#132235]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#132235]">
             {isWishlistPage
               ? 'Your Saved Wishlist'
               : activeCategory
@@ -127,15 +137,15 @@ export function ShopPage() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs font-mono text-slate-500 tabular-nums">
+        <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5 sm:gap-3">
+          <span className="text-xs font-mono text-slate-500 tabular-nums shrink-0">
             {total} {total === 1 ? 'Product' : 'Products'}
           </span>
           <select
             value={sort}
             onChange={(e) => updateParam('sort', e.target.value)}
             aria-label="Sort products"
-            className="px-3.5 py-2 text-xs font-medium bg-[#FFFFFF] border border-[#6EB8E1]/50 rounded-xl text-[#132235] focus:outline-none focus:border-[#6EB8E1]"
+            className="w-full min-[380px]:w-auto px-3.5 py-2 text-xs font-medium bg-[#FFFFFF] border border-[#6EB8E1]/50 rounded-xl text-[#132235] focus:outline-none focus:border-[#6EB8E1]"
           >
             <option value="popular">Sort: Most Popular</option>
             <option value="newest">Sort: Newest Arrivals</option>
@@ -146,11 +156,32 @@ export function ShopPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Faceted Filter Sidebar */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+        {/* Faceted Filter Sidebar (Collapsible on Mobile, Always Open on Desktop) */}
         {!isWishlistPage && (
-          <aside className="lg:col-span-3 space-y-6">
-            <div className="bg-[#D6E6F2]/45 border border-[#D6E6F2] rounded-2xl p-5 space-y-6">
+          <aside className="lg:col-span-3 space-y-4 lg:space-y-6">
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              className="lg:hidden w-full flex items-center justify-between px-4 py-3 bg-[#D6E6F2]/55 border border-[#6EB8E1]/35 rounded-xl text-xs font-bold text-[#132235] cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Filter className="w-4 h-4 text-[#1B6B99]" />
+                Filters &amp; Departments
+                {activeFilterCount > 0 && (
+                  <span className="font-mono text-[#1B6B99]">({activeFilterCount})</span>
+                )}
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform ${mobileFiltersOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+
+            <div
+              className={`${
+                mobileFiltersOpen ? 'block' : 'hidden'
+              } lg:block bg-[#D6E6F2]/45 border border-[#D6E6F2] rounded-2xl p-4 sm:p-5 space-y-5 sm:space-y-6`}
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-sm font-semibold text-[#132235]">
                   <Filter className="w-4 h-4 text-[#1B6B99]" />
@@ -322,7 +353,7 @@ export function ShopPage() {
               </div>
 
               {totalPages > 1 && (
-                <div className="flex items-center justify-center gap-2 mt-10">
+                <div className="flex flex-wrap items-center justify-center gap-2 mt-8 sm:mt-10">
                   {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pNum) => (
                     <button
                       key={pNum}

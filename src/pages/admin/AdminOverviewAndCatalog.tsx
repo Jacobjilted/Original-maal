@@ -109,10 +109,10 @@ export function AdminOverviewPage() {
       </div>
 
       {/* Primary KPI Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-5 shadow-xs">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-3.5 sm:p-5 shadow-xs min-w-0">
           <p className="text-xs font-medium text-[#132235]/65">Net Sales Revenue</p>
-          <p className="font-mono text-2xl sm:text-3xl font-bold text-[#132235] mt-1.5 tabular-nums">
+          <p className="font-mono text-lg sm:text-2xl xl:text-3xl font-bold text-[#132235] mt-1.5 tabular-nums truncate">
             {formatMoney(metrics.totalSales || 0, settings.currencySymbol)}
           </p>
           <p className="text-[11px] text-[#132235]/60 mt-1 font-mono tabular-nums">
@@ -120,9 +120,9 @@ export function AdminOverviewPage() {
           </p>
         </div>
 
-        <div className="bg-[#D6E6F2]/40 border border-[#6EB8E1]/35 rounded-2xl p-5">
+        <div className="bg-[#D6E6F2]/40 border border-[#6EB8E1]/35 rounded-2xl p-3.5 sm:p-5 min-w-0">
           <p className="text-xs font-medium text-[#132235]/70">Total Orders</p>
-          <p className="font-mono text-2xl sm:text-3xl font-bold text-[#132235] mt-1.5 tabular-nums">
+          <p className="font-mono text-lg sm:text-2xl xl:text-3xl font-bold text-[#132235] mt-1.5 tabular-nums truncate">
             {metrics.totalOrders ?? 0}
           </p>
           <p className="text-[11px] text-[#132235]/65 mt-1 font-mono tabular-nums">
@@ -130,9 +130,9 @@ export function AdminOverviewPage() {
           </p>
         </div>
 
-        <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-5 shadow-xs">
+        <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-3.5 sm:p-5 shadow-xs min-w-0">
           <p className="text-xs font-medium text-[#132235]/65">Catalog Products</p>
-          <p className="font-mono text-2xl sm:text-3xl font-bold text-[#132235] mt-1.5 tabular-nums">
+          <p className="font-mono text-lg sm:text-2xl xl:text-3xl font-bold text-[#132235] mt-1.5 tabular-nums truncate">
             {metrics.totalProducts ?? 0}
           </p>
           <p className="text-[11px] text-[#1B6B99] font-semibold mt-1 font-mono tabular-nums">
@@ -140,9 +140,9 @@ export function AdminOverviewPage() {
           </p>
         </div>
 
-        <div className="bg-[#C8ABE6]/25 border border-[#C8ABE6]/50 rounded-2xl p-5">
+        <div className="bg-[#C8ABE6]/25 border border-[#C8ABE6]/50 rounded-2xl p-3.5 sm:p-5 min-w-0">
           <p className="text-xs font-medium text-[#132235]/70">Registered Customers</p>
-          <p className="font-mono text-2xl sm:text-3xl font-bold text-[#132235] mt-1.5 tabular-nums">
+          <p className="font-mono text-lg sm:text-2xl xl:text-3xl font-bold text-[#132235] mt-1.5 tabular-nums truncate">
             {metrics.totalCustomers ?? 0}
           </p>
           <p className="text-[11px] text-[#132235]/65 mt-1">
@@ -153,13 +153,13 @@ export function AdminOverviewPage() {
 
       {/* Revenue & Orders Interactive Bar Chart + Low Stock Alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-5 shadow-xs">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-5 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-bold text-[#132235]">Daily Revenue &amp; Order Velocity</h2>
               <p className="text-xs text-[#132235]/65">14-day rolling ledger across non-cancelled orders</p>
             </div>
-            <Link to="/admin/analytics" className="text-xs font-semibold text-[#1B6B99] hover:underline">
+            <Link to="/admin/analytics" className="text-xs font-semibold text-[#1B6B99] hover:underline shrink-0">
               Full Analytics &amp; Reports →
             </Link>
           </div>
@@ -167,8 +167,9 @@ export function AdminOverviewPage() {
           {loading ? (
             <div className="h-52 bg-[#D6E6F2]/35 rounded-xl animate-pulse" />
           ) : (
-            <div className="h-56 flex items-end gap-2 pt-6 pb-2 border-b border-[#D6E6F2]">
-              {chartSeries.map((pt) => {
+            <div className="overflow-x-auto">
+              <div className="h-56 min-w-[420px] sm:min-w-0 flex items-end gap-2 pt-6 pb-2 border-b border-[#D6E6F2]">
+                {chartSeries.map((pt) => {
                 const heightPct = Math.max(4, Math.round((pt.revenue / maxRevenue) * 100));
                 return (
                   <div key={pt.date} className="flex-1 flex flex-col items-center gap-2 group relative">
@@ -189,12 +190,13 @@ export function AdminOverviewPage() {
                   </div>
                 );
               })}
+              </div>
             </div>
           )}
         </div>
 
         {/* Low Stock Alert Panel */}
-        <div className="lg:col-span-4 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-4 shadow-xs">
+        <div className="lg:col-span-4 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-4 shadow-xs">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-[#132235]">Low-Stock Watchlist</h2>
             <Link to="/admin/inventory" className="text-xs font-semibold text-[#1B6B99] hover:underline">
@@ -230,7 +232,7 @@ export function AdminOverviewPage() {
 
       {/* Recent Orders & Best Selling Products */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-4 shadow-xs">
+        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-4 shadow-xs">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-[#132235]">Recent Orders</h2>
             <Link to="/admin/orders" className="text-xs font-semibold text-[#1B6B99] hover:underline">
@@ -239,7 +241,7 @@ export function AdminOverviewPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-xs">
+            <table className="w-full min-w-[460px] text-xs">
               <thead>
                 <tr className="border-b border-[#D6E6F2] text-[#132235]/65 text-left">
                   <th className="pb-2.5">Order</th>
@@ -266,7 +268,7 @@ export function AdminOverviewPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-4 shadow-xs">
+        <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-4 shadow-xs">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-[#132235]">Best-Selling Products</h2>
             <Link to="/admin/products" className="text-xs font-semibold text-[#1B6B99] hover:underline">
@@ -794,7 +796,7 @@ export function AdminProductsPage() {
         </div>
 
         {selectedIds.length > 0 && (
-          <div className="flex items-center gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="font-semibold text-[#132235]">{selectedIds.length} selected:</span>
             <button
               type="button"
@@ -824,7 +826,7 @@ export function AdminProductsPage() {
       {/* Product Table */}
       <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full min-w-[740px] text-xs">
             <thead>
               <tr className="bg-[#D6E6F2]/45 border-b border-[#D6E6F2] text-[#132235]/75 text-left">
                 <th className="p-3.5 w-8">
@@ -994,7 +996,7 @@ export function AdminProductsPage() {
         <div className="fixed inset-0 z-50 bg-[#132235]/50 backdrop-blur-xs flex justify-end">
           <form
             onSubmit={handleSaveProduct}
-            className="bg-[#FFFFFF] w-full max-w-3xl h-full overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl"
+            className="bg-[#FFFFFF] w-full max-w-3xl h-full overflow-y-auto p-4 sm:p-8 space-y-6 shadow-2xl"
           >
             <div className="flex items-center justify-between pb-4 border-b border-[#D6E6F2]">
               <h2 className="font-display text-xl font-bold text-[#132235]">
@@ -1298,7 +1300,7 @@ export function AdminProductsPage() {
                 </button>
               </div>
               {specs.map((sp, i) => (
-                <div key={i} className="flex gap-2">
+                <div key={i} className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     value={sp.label}
@@ -1306,7 +1308,7 @@ export function AdminProductsPage() {
                       setSpecs((prev) => prev.map((r, idx) => (idx === i ? { ...r, label: e.target.value } : r)))
                     }
                     placeholder="Label (e.g. Battery Life)"
-                    className="w-1/3 px-3 py-1.5 text-xs border border-slate-300 rounded-lg"
+                    className="w-full sm:w-1/3 px-3 py-1.5 text-xs border border-slate-300 rounded-lg"
                   />
                   <input
                     type="text"
@@ -1315,7 +1317,7 @@ export function AdminProductsPage() {
                       setSpecs((prev) => prev.map((r, idx) => (idx === i ? { ...r, value: e.target.value } : r)))
                     }
                     placeholder="Value (e.g. 48 Hours)"
-                    className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg"
+                    className="w-full sm:flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg"
                   />
                 </div>
               ))}
@@ -1485,7 +1487,7 @@ export function AdminInventoryPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {[
             { id: 'all', label: `All SKUs (${inventory.length})` },
             {
@@ -1513,7 +1515,7 @@ export function AdminInventoryPage() {
       {/* Stock Overview Table */}
       <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full min-w-[600px] text-xs">
             <thead>
               <tr className="bg-[#D6E6F2]/45 border-b border-[#D6E6F2] text-[#132235]/75 text-left">
                 <th className="p-3.5">SKU</th>
@@ -1574,8 +1576,8 @@ export function AdminInventoryPage() {
       </div>
 
       {/* Stock Movement History */}
-      <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 space-y-4 shadow-xs">
-        <div className="flex items-center justify-between">
+      <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-6 space-y-4 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-base font-bold text-[#132235]">Stock Movement History</h2>
           <button
             type="button"
@@ -1587,7 +1589,7 @@ export function AdminInventoryPage() {
           </button>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full min-w-[640px] text-xs">
             <thead>
               <tr className="border-b border-[#D6E6F2] text-[#132235]/65 text-left">
                 <th className="pb-2.5">Timestamp</th>
@@ -1869,64 +1871,66 @@ export function AdminCouponsPage() {
         </form>
 
         <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl overflow-hidden shadow-xs">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="bg-[#D6E6F2]/45 border-b border-[#D6E6F2] text-[#132235]/75 text-left">
-                <th className="p-3.5">Code</th>
-                <th className="p-3.5">Rule</th>
-                <th className="p-3.5 text-right">Min Spend</th>
-                <th className="p-3.5 text-right">Redemptions</th>
-                <th className="p-3.5">Status</th>
-                <th className="p-3.5 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#D6E6F2]">
-              {coupons.map((c) => (
-                <tr key={c.id} className="hover:bg-[#D6E6F2]/25 transition-colors">
-                  <td className="p-3.5">
-                    <p className="font-mono font-bold text-[#132235]">{c.code}</p>
-                    <p className="text-[11px] text-[#132235]/65">{c.description}</p>
-                  </td>
-                  <td className="p-3.5 font-mono text-[#132235]/85">
-                    {c.discount_type === 'percentage'
-                      ? `${c.discount_value}% OFF`
-                      : c.discount_type === 'fixed'
-                      ? `${formatMoney(c.discount_value, settings.currencySymbol)} OFF`
-                      : 'FREE SHIPPING'}
-                  </td>
-                  <td className="p-3.5 text-right font-mono tabular-nums">
-                    {formatMoney(Number(c.min_purchase_amount || 0), settings.currencySymbol)}
-                  </td>
-                  <td className="p-3.5 text-right font-mono tabular-nums">
-                    {c.used_count} {c.usage_limit ? `/ ${c.usage_limit}` : ''}
-                  </td>
-                  <td className="p-3.5">
-                    <button
-                      type="button"
-                      onClick={() => toggleActive(c)}
-                      className={`font-semibold cursor-pointer ${
-                        c.is_active ? 'text-[#1B6B99]' : 'text-[#132235]/45'
-                      }`}
-                    >
-                      {c.is_active ? 'Active' : 'Paused'}
-                    </button>
-                  </td>
-                  <td className="p-3.5 text-right">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await apiFetch(`/api/admin/coupons/${c.id}`, { method: 'DELETE' });
-                        loadCoupons();
-                      }}
-                      className="text-[#132235]/50 hover:text-rose-600 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[620px] text-xs">
+              <thead>
+                <tr className="bg-[#D6E6F2]/45 border-b border-[#D6E6F2] text-[#132235]/75 text-left">
+                  <th className="p-3.5">Code</th>
+                  <th className="p-3.5">Rule</th>
+                  <th className="p-3.5 text-right">Min Spend</th>
+                  <th className="p-3.5 text-right">Redemptions</th>
+                  <th className="p-3.5">Status</th>
+                  <th className="p-3.5 text-right">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#D6E6F2]">
+                {coupons.map((c) => (
+                  <tr key={c.id} className="hover:bg-[#D6E6F2]/25 transition-colors">
+                    <td className="p-3.5">
+                      <p className="font-mono font-bold text-[#132235]">{c.code}</p>
+                      <p className="text-[11px] text-[#132235]/65">{c.description}</p>
+                    </td>
+                    <td className="p-3.5 font-mono text-[#132235]/85">
+                      {c.discount_type === 'percentage'
+                        ? `${c.discount_value}% OFF`
+                        : c.discount_type === 'fixed'
+                        ? `${formatMoney(c.discount_value, settings.currencySymbol)} OFF`
+                        : 'FREE SHIPPING'}
+                    </td>
+                    <td className="p-3.5 text-right font-mono tabular-nums">
+                      {formatMoney(Number(c.min_purchase_amount || 0), settings.currencySymbol)}
+                    </td>
+                    <td className="p-3.5 text-right font-mono tabular-nums">
+                      {c.used_count} {c.usage_limit ? `/ ${c.usage_limit}` : ''}
+                    </td>
+                    <td className="p-3.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleActive(c)}
+                        className={`font-semibold cursor-pointer ${
+                          c.is_active ? 'text-[#1B6B99]' : 'text-[#132235]/45'
+                        }`}
+                      >
+                        {c.is_active ? 'Active' : 'Paused'}
+                      </button>
+                    </td>
+                    <td className="p-3.5 text-right">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await apiFetch(`/api/admin/coupons/${c.id}`, { method: 'DELETE' });
+                          loadCoupons();
+                        }}
+                        className="text-[#132235]/50 hover:text-rose-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

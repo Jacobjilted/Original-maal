@@ -34,16 +34,16 @@ export function BlogListPage() {
   }, [selectedCat, search]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 sm:space-y-10">
       <SEOHead
         title={`Editorial Journal — ${settings.storeName}`}
         description="Essays on industrial design, lossless acoustics, architectural lighting, and intentional travel."
       />
 
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#D6E6F2]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6 pb-6 sm:pb-8 border-b border-[#D6E6F2]">
         <div>
           <p className="text-xs font-semibold text-[#1B6B99] mb-1">Original Maal Editorial</p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#132235]">The Original Maal Journal</h1>
+          <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#132235]">The Original Maal Journal</h1>
           <p className="text-sm text-[#132235]/75 mt-1.5 max-w-xl">
             Long-form essays on material craft, workspace acoustics, and living with fewer, better objects.
           </p>
@@ -115,8 +115,8 @@ export function BlogListPage() {
                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               </Link>
-              <div className="p-6 flex flex-col flex-1">
-                <div className="flex items-center gap-2 text-xs text-[#132235]/65 mb-2">
+              <div className="p-5 sm:p-6 flex flex-col flex-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#132235]/65 mb-2">
                   <span className="font-semibold text-[#1B6B99]">{post.category_name || 'Editorial'}</span>
                   <span aria-hidden="true">·</span>
                   <span>{post.author_name}</span>
@@ -177,7 +177,7 @@ export function BlogPostPage() {
   const canonical = post.canonical_url || `${window.location.origin}/blog/${post.slug}`;
 
   return (
-    <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+    <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6 sm:space-y-8">
       <SEOHead
         title={post.seo_title || `${post.title} — ${settings.storeName}`}
         description={post.meta_description || post.excerpt}
@@ -195,7 +195,7 @@ export function BlogPostPage() {
         }}
       />
 
-      <nav className="text-xs text-[#132235]/65 flex items-center gap-1.5">
+      <nav className="text-xs text-[#132235]/65 flex flex-wrap items-center gap-1.5 min-w-0">
         <Link to="/" className="hover:text-[#132235]">
           Home
         </Link>
@@ -224,8 +224,8 @@ export function BlogPostPage() {
           </span>
         </div>
 
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#132235] leading-tight">{post.title}</h1>
-        {post.excerpt && <p className="text-base text-[#132235]/80 leading-relaxed">{post.excerpt}</p>}
+        <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#132235] leading-tight">{post.title}</h1>
+        {post.excerpt && <p className="text-sm sm:text-base text-[#132235]/80 leading-relaxed">{post.excerpt}</p>}
       </header>
 
       {post.featured_image_url && (
@@ -343,22 +343,22 @@ export function CmsPageView() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 sm:space-y-10">
       <SEOHead
         title={page.seo_title || `${page.title} — ${settings.storeName}`}
         description={page.meta_description || settings.tagline}
         canonicalUrl={page.canonical_url || `${window.location.origin}/page/${page.slug}`}
       />
 
-      <div className="space-y-3 border-b border-[#D6E6F2] pb-6">
-        <nav className="text-xs text-[#132235]/65 flex items-center gap-1.5">
+      <div className="space-y-3 border-b border-[#D6E6F2] pb-5 sm:pb-6">
+        <nav className="text-xs text-[#132235]/65 flex flex-wrap items-center gap-1.5">
           <Link to="/" className="hover:text-[#132235]">
             Home
           </Link>
           <span>/</span>
           <span className="text-[#132235] font-medium">{page.title}</span>
         </nav>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#132235]">{page.title}</h1>
+        <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#132235]">{page.title}</h1>
       </div>
 
       {page.featured_image_url && (
@@ -372,7 +372,7 @@ export function CmsPageView() {
       {page.template === 'contact' && (
         <form
           onSubmit={handleContactSubmit}
-          className="bg-[#D6E6F2]/40 border border-[#6EB8E1]/35 rounded-2xl p-6 sm:p-8 space-y-4"
+          className="bg-[#D6E6F2]/40 border border-[#6EB8E1]/35 rounded-2xl p-4 sm:p-8 space-y-4"
         >
           <h2 className="font-display text-xl font-bold text-[#132235]">Submit a Direct Support Ticket</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -427,10 +427,10 @@ export function CmsPageView() {
             placeholder="How can our concierge team help?"
             className="w-full px-3.5 py-2.5 text-sm bg-[#FFFFFF] border border-[#D6E6F2] rounded-xl focus:outline-none focus:border-[#6EB8E1]"
           />
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#132235] bg-[#FFFFFF] border border-[#D6E6F2] hover:border-[#6EB8E1] px-3.5 py-2 rounded-xl cursor-pointer transition-colors">
-              <Paperclip className="w-3.5 h-3.5" />
-              {file ? file.name : 'Attach Screenshot or File'}
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+            <label className="inline-flex items-center gap-2 max-w-full min-w-0 text-xs font-semibold text-[#132235] bg-[#FFFFFF] border border-[#D6E6F2] hover:border-[#6EB8E1] px-3.5 py-2 rounded-xl cursor-pointer transition-colors">
+              <Paperclip className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{file ? file.name : 'Attach Screenshot or File'}</span>
               <input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} className="hidden" />
             </label>
             <button

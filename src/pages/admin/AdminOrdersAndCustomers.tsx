@@ -213,7 +213,7 @@ export function AdminOrdersPage() {
       {/* Orders Table */}
       <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full min-w-[680px] text-xs">
             <thead>
               <tr className="bg-[#D6E6F2]/45 border-b border-[#D6E6F2] text-[#132235]/75 text-left">
                 <th className="p-3.5">Order #</th>
@@ -293,7 +293,7 @@ export function AdminOrdersPage() {
       {/* Order Detail & Fulfillment Drawer */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 bg-[#132235]/50 backdrop-blur-xs flex justify-end">
-          <div className="bg-[#FFFFFF] w-full max-w-4xl h-full overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl">
+          <div className="bg-[#FFFFFF] w-full max-w-4xl h-full overflow-y-auto p-4 sm:p-8 space-y-6 shadow-2xl">
             <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#D6E6F2] no-print">
               <div>
                 <p className="text-xs font-semibold text-[#1B6B99]">Order Fulfillment Inspector</p>
@@ -353,37 +353,39 @@ export function AdminOrdersPage() {
             </div>
 
             {/* Purchased Items */}
-            <div className="border border-[#D6E6F2] rounded-2xl p-5 space-y-4">
+            <div className="border border-[#D6E6F2] rounded-2xl p-4 sm:p-5 space-y-4">
               <h3 className="font-display text-sm font-bold text-[#132235]">Purchased Line Items</h3>
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-[#D6E6F2] text-[#132235]/65 text-left">
-                    <th className="pb-2">Product</th>
-                    <th className="pb-2">SKU</th>
-                    <th className="pb-2 text-right">Qty</th>
-                    <th className="pb-2 text-right">Unit</th>
-                    <th className="pb-2 text-right">Total</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#D6E6F2]">
-                  {selectedOrder.items.map((it: any) => (
-                    <tr key={it.id}>
-                      <td className="py-2.5">
-                        <span className="font-semibold text-[#132235]">{it.product_title}</span>
-                        {it.variation_label && <span className="block text-[#132235]/65">{it.variation_label}</span>}
-                      </td>
-                      <td className="py-2.5 font-mono text-[#132235]/65">{it.sku}</td>
-                      <td className="py-2.5 text-right font-mono tabular-nums">{it.quantity}</td>
-                      <td className="py-2.5 text-right font-mono tabular-nums">
-                        {formatMoney(Number(it.unit_price), settings.currencySymbol)}
-                      </td>
-                      <td className="py-2.5 text-right font-mono font-semibold tabular-nums">
-                        {formatMoney(Number(it.line_total), settings.currencySymbol)}
-                      </td>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[480px] text-xs">
+                  <thead>
+                    <tr className="border-b border-[#D6E6F2] text-[#132235]/65 text-left">
+                      <th className="pb-2">Product</th>
+                      <th className="pb-2">SKU</th>
+                      <th className="pb-2 text-right">Qty</th>
+                      <th className="pb-2 text-right">Unit</th>
+                      <th className="pb-2 text-right">Total</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-[#D6E6F2]">
+                    {selectedOrder.items.map((it: any) => (
+                      <tr key={it.id}>
+                        <td className="py-2.5 pr-3">
+                          <span className="font-semibold text-[#132235]">{it.product_title}</span>
+                          {it.variation_label && <span className="block text-[#132235]/65">{it.variation_label}</span>}
+                        </td>
+                        <td className="py-2.5 font-mono text-[#132235]/65">{it.sku}</td>
+                        <td className="py-2.5 text-right font-mono tabular-nums">{it.quantity}</td>
+                        <td className="py-2.5 text-right font-mono tabular-nums">
+                          {formatMoney(Number(it.unit_price), settings.currencySymbol)}
+                        </td>
+                        <td className="py-2.5 text-right font-mono font-semibold tabular-nums">
+                          {formatMoney(Number(it.line_total), settings.currencySymbol)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               <div className="flex justify-end pt-2 border-t border-[#D6E6F2] text-sm font-bold text-[#132235] font-mono tabular-nums">
                 Grand Total: {formatMoney(Number(selectedOrder.order.grand_total), settings.currencySymbol)}
               </div>
@@ -391,10 +393,10 @@ export function AdminOrdersPage() {
 
             {/* Status & Refund Controls + Shipment Tracking Controls */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 no-print">
-              <div className="border border-[#D6E6F2] rounded-2xl p-5 space-y-3.5">
+              <div className="border border-[#D6E6F2] rounded-2xl p-4 sm:p-5 space-y-3.5">
                 <h3 className="font-display text-sm font-bold text-[#132235]">Update Lifecycle &amp; Notes</h3>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-semibold text-[#132235]/75 mb-1">Order Status</label>
                     <select
@@ -468,13 +470,13 @@ export function AdminOrdersPage() {
               </div>
 
               {/* Courier Shipment & Live Tracking Checkpoint Logger */}
-              <form onSubmit={handleSaveShipment} className="border border-[#D6E6F2] rounded-2xl p-5 space-y-3">
+              <form onSubmit={handleSaveShipment} className="border border-[#D6E6F2] rounded-2xl p-4 sm:p-5 space-y-3">
                 <div className="flex items-center gap-2">
                   <Truck className="w-4 h-4 text-[#1B6B99]" />
                   <h3 className="font-display text-sm font-bold text-[#132235]">Shipment &amp; Carrier Tracking</h3>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <input
                     type="text"
                     value={shippingProvider}
@@ -491,7 +493,7 @@ export function AdminOrdersPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <input
                     type="url"
                     value={trackingUrl}
@@ -509,7 +511,7 @@ export function AdminOrdersPage() {
 
                 <div className="pt-2 border-t border-[#D6E6F2] space-y-2">
                   <p className="text-[11px] font-semibold text-[#132235]/65">Append Carrier Scan Checkpoint (Optional)</p>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input
                       type="text"
                       value={eventLabel}
@@ -548,7 +550,7 @@ export function AdminOrdersPage() {
               <h3 className="font-display text-sm font-bold text-[#132235]">Complete Order Activity Log</h3>
               <div className="space-y-2.5 text-xs">
                 {selectedOrder.timeline.map((ev: any) => (
-                  <div key={ev.id} className="flex items-start justify-between gap-4 py-1.5 border-b border-[#D6E6F2] last:border-0">
+                  <div key={ev.id} className="flex flex-wrap items-start justify-between gap-1 sm:gap-4 py-1.5 border-b border-[#D6E6F2] last:border-0">
                     <div>
                       <span className="font-semibold text-[#132235]">
                         {ORDER_STATUS_LABELS[ev.status] || ev.status}
@@ -649,80 +651,82 @@ export function AdminCustomersPage() {
       </div>
 
       <div className="bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl overflow-hidden shadow-xs">
-        <table className="w-full text-xs">
-          <thead>
-            <tr className="bg-[#D6E6F2]/45 border-b border-[#D6E6F2] text-[#132235]/75 text-left">
-              <th className="p-3.5">Customer</th>
-              <th className="p-3.5">Status</th>
-              <th className="p-3.5 text-right">Orders</th>
-              <th className="p-3.5 text-right">Active / Open</th>
-              <th className="p-3.5 text-right">Lifetime Spend</th>
-              <th className="p-3.5 text-right">Inspect</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#D6E6F2]">
-            {filtered.map((c) => (
-              <tr key={c.id} className="hover:bg-[#D6E6F2]/25 transition-colors">
-                <td className="p-3.5">
-                  <p className="font-semibold text-[#132235]">{c.full_name || 'Guest-Created Account'}</p>
-                  <p className="text-[11px] text-[#132235]/65">
-                    {c.email} {c.phone ? `· ${c.phone}` : ''}
-                  </p>
-                </td>
-                <td className="p-3.5 capitalize font-semibold">
-                  <span
-                    className={
-                      c.status === 'active'
-                        ? 'text-[#1B6B99]'
-                        : c.status === 'suspended'
-                        ? 'text-rose-700'
-                        : 'text-[#132235]/75'
-                    }
-                  >
-                    {c.status.replace(/_/g, ' ')}
-                  </span>
-                </td>
-                <td className="p-3.5 text-right font-mono tabular-nums">{c.total_orders}</td>
-                <td className="p-3.5 text-right font-mono tabular-nums">{c.outstanding_orders}</td>
-                <td className="p-3.5 text-right font-mono font-bold tabular-nums">
-                  {formatMoney(Number(c.total_spent), settings.currencySymbol)}
-                </td>
-                <td className="p-3.5 text-right">
-                  <button
-                    type="button"
-                    onClick={() => inspectCustomer(c.id)}
-                    className="px-3 py-1.5 text-xs font-bold bg-[#6EB8E1] hover:bg-[#C8ABE6] text-[#132235] rounded-lg transition-colors cursor-pointer"
-                  >
-                    CRM Profile
-                  </button>
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[620px] text-xs">
+            <thead>
+              <tr className="bg-[#D6E6F2]/45 border-b border-[#D6E6F2] text-[#132235]/75 text-left">
+                <th className="p-3.5">Customer</th>
+                <th className="p-3.5">Status</th>
+                <th className="p-3.5 text-right">Orders</th>
+                <th className="p-3.5 text-right">Active / Open</th>
+                <th className="p-3.5 text-right">Lifetime Spend</th>
+                <th className="p-3.5 text-right">Inspect</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-[#D6E6F2]">
+              {filtered.map((c) => (
+                <tr key={c.id} className="hover:bg-[#D6E6F2]/25 transition-colors">
+                  <td className="p-3.5">
+                    <p className="font-semibold text-[#132235]">{c.full_name || 'Guest-Created Account'}</p>
+                    <p className="text-[11px] text-[#132235]/65">
+                      {c.email} {c.phone ? `· ${c.phone}` : ''}
+                    </p>
+                  </td>
+                  <td className="p-3.5 capitalize font-semibold">
+                    <span
+                      className={
+                        c.status === 'active'
+                          ? 'text-[#1B6B99]'
+                          : c.status === 'suspended'
+                          ? 'text-rose-700'
+                          : 'text-[#132235]/75'
+                      }
+                    >
+                      {c.status.replace(/_/g, ' ')}
+                    </span>
+                  </td>
+                  <td className="p-3.5 text-right font-mono tabular-nums">{c.total_orders}</td>
+                  <td className="p-3.5 text-right font-mono tabular-nums">{c.outstanding_orders}</td>
+                  <td className="p-3.5 text-right font-mono font-bold tabular-nums">
+                    {formatMoney(Number(c.total_spent), settings.currencySymbol)}
+                  </td>
+                  <td className="p-3.5 text-right">
+                    <button
+                      type="button"
+                      onClick={() => inspectCustomer(c.id)}
+                      className="px-3 py-1.5 text-xs font-bold bg-[#6EB8E1] hover:bg-[#C8ABE6] text-[#132235] rounded-lg transition-colors cursor-pointer"
+                    >
+                      CRM Profile
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Customer Detail Drawer */}
       {selectedDetail && (
         <div className="fixed inset-0 z-50 bg-[#132235]/50 backdrop-blur-xs flex justify-end">
-          <div className="bg-[#FFFFFF] w-full max-w-2xl h-full overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-4 border-b border-[#D6E6F2]">
-              <div>
-                <h2 className="font-display text-xl font-bold text-[#132235]">
+          <div className="bg-[#FFFFFF] w-full max-w-2xl h-full overflow-y-auto p-4 sm:p-8 space-y-6 shadow-2xl">
+            <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#D6E6F2]">
+              <div className="min-w-0">
+                <h2 className="font-display text-xl font-bold text-[#132235] truncate">
                   {selectedDetail.customer.full_name || selectedDetail.customer.email}
                 </h2>
-                <p className="text-xs text-[#132235]/65">{selectedDetail.customer.email}</p>
+                <p className="text-xs text-[#132235]/65 truncate">{selectedDetail.customer.email}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedDetail(null)}
-                className="p-2 text-[#132235]/60 hover:text-[#132235] cursor-pointer"
+                className="p-2 text-[#132235]/60 hover:text-[#132235] cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="flex items-center justify-between bg-[#D6E6F2]/40 border border-[#6EB8E1]/30 rounded-xl p-4 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#D6E6F2]/40 border border-[#6EB8E1]/30 rounded-xl p-4 text-xs">
               <div>
                 <p className="font-semibold text-[#132235]">
                   Account Status: <span className="capitalize">{selectedDetail.customer.status}</span>
@@ -779,7 +783,7 @@ export function AdminCustomersPage() {
               ) : (
                 <div className="divide-y divide-[#D6E6F2] text-xs">
                   {selectedDetail.orders.map((o: any) => (
-                    <div key={o.id} className="py-2.5 flex items-center justify-between">
+                    <div key={o.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span className="font-mono font-bold text-[#132235]">{o.order_number}</span>
                         <span className="text-[#6EB8E1] mx-1.5">·</span>

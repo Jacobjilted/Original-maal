@@ -200,23 +200,24 @@ export function AdminLayout() {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col bg-[#D6E6F2]/20">
         {/* Top Utility Bar */}
-        <header className="h-16 bg-[#FFFFFF] border-b border-[#D6E6F2] px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30 no-print">
-          <div className="flex items-center gap-3">
+        <header className="h-16 bg-[#FFFFFF] border-b border-[#D6E6F2] px-3 sm:px-8 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30 no-print">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 -ml-2 text-[#132235]/75 hover:text-[#132235] cursor-pointer"
+              aria-label="Open navigation drawer"
+              className="lg:hidden p-2 -ml-1 sm:-ml-2 text-[#132235]/75 hover:text-[#132235] cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2 text-xs text-[#132235]/65">
-              <span>Admin Console</span>
-              <span>/</span>
-              <span className="font-bold text-[#132235]">{activeNavLabel}</span>
+            <div className="flex items-center gap-1.5 sm:gap-2 text-xs text-[#132235]/65 min-w-0">
+              <span className="hidden sm:inline shrink-0">Admin Console</span>
+              <span className="hidden sm:inline">/</span>
+              <span className="font-bold text-[#132235] truncate">{activeNavLabel}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <span className="hidden sm:inline text-xs text-[#132235]/70">
               Role: <strong className="text-[#132235]">{user.roleName}</strong>
             </span>
@@ -238,7 +239,7 @@ export function AdminLayout() {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl shadow-xl z-50 overflow-hidden">
+                <div className="fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-16 sm:top-auto sm:mt-2 sm:w-96 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl shadow-xl z-50 overflow-hidden">
                   <div className="px-4 py-3 border-b border-[#D6E6F2] bg-[#D6E6F2]/35 flex items-center justify-between">
                     <p className="text-xs font-bold text-[#132235]">System &amp; Store Alerts</p>
                     {unreadCount > 0 && (
@@ -284,16 +285,17 @@ export function AdminLayout() {
 
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[#6EB8E1] hover:bg-[#C8ABE6] text-[#132235] rounded-lg transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-bold bg-[#6EB8E1] hover:bg-[#C8ABE6] text-[#132235] rounded-lg transition-colors whitespace-nowrap"
             >
-              View Live Store
+              <span className="hidden min-[380px]:inline">View Live Store</span>
+              <span className="min-[380px]:hidden">Store</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-4 sm:p-8 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
           <Outlet />
         </main>
       </div>

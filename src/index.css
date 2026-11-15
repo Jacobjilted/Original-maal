@@ -20,6 +20,10 @@
     color: #132235;
   }
 
+  body {
+    overflow-x: clip;
+  }
+
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
     text-wrap: balance;
@@ -28,6 +32,15 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* Marquee announcement ticker animation (compositor-only transform) */
@@ -65,6 +78,8 @@
   color: #1e293b;
   line-height: 1.75;
   font-size: 1rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 .maal-prose h1,
@@ -200,7 +215,11 @@
 
 .maal-prose table,
 .verve-prose table {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-collapse: collapse;
   margin: 1.25rem 0;
   font-size: 0.925rem;

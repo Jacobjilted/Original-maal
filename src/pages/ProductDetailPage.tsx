@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Check,
+  ChevronDown,
   Heart,
   MessageCircle,
   Minus,
@@ -32,7 +33,23 @@ export function ProductDetailPage() {
   const [selectedImage, setSelectedImage] = useState('');
   const [selectedVariation, setSelectedVariation] = useState<ProductVariation | null>(null);
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState<'description' | 'specs' | 'shipping' | 'reviews'>('description');
+  const [openSections, setOpenSections] = useState<Record<'description' | 'specs' | 'shipping' | 'reviews', boolean>>({
+    description: true,
+    specs: false,
+    shipping: false,
+    reviews: false,
+  });
+
+  const toggleSection = (key: 'description' | 'specs' | 'shipping' | 'reviews') => {
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const openReviewsAccordion = () => {
+    setOpenSections((prev) => ({ ...prev, reviews: true }));
+    setTimeout(() => {
+      document.getElementById('pdp-accordion-reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
 
   // Review submission state
   const [revName, setRevName] = useState('');
@@ -196,7 +213,7 @@ export function ProductDetailPage() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10 sm:space-y-16">
       <SEOHead
         title={product.seoTitle || `${product.title} — ${settings.storeName}`}
         description={product.metaDescription || product.shortDescription}
@@ -224,11 +241,11 @@ export function ProductDetailPage() {
           </>
         )}
         <span>/</span>
-        <span className="text-slate-900 font-medium">{product.title}</span>
+        <span className="text-slate-900 font-medium truncate max-w-[180px] sm:max-w-none">{product.title}</span>
       </nav>
 
       {/* Main Split PDP: Sticky Gallery Left + Contiguous Purchase Module Right */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-start">
         <div className="lg:col-span-7 space-y-4 lg:sticky lg:top-24">
           <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-[#D6E6F2]/40 border border-[#D6E6F2]">
             <SmartImage src={selectedImage} alt={product.title} className="w-full h-full object-cover" />
@@ -253,7 +270,7 @@ export function ProductDetailPage() {
         </div>
 
         {/* Contiguous Purchase Module */}
-        <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-6 sm:p-7 space-y-6">
+        <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#D6E6F2] rounded-2xl p-4 sm:p-7 space-y-5 sm:space-y-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
               <Link to={`/category/${product.categorySlug}`} className="font-semibold text-[#1B6B99] hover:underline">
@@ -266,7 +283,7 @@ export function ProductDetailPage() {
                   <span aria-hidden="true">·</span>
                   <button
                     type="button"
-                    onClick={() => setActiveTab('reviews')}
+                    onClick={openReviewsAccordion}
                     className="inline-flex items-center gap-1 font-medium text-[#132235] hover:underline cursor-pointer"
                   >
                     <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
@@ -284,8 +301,8 @@ export function ProductDetailPage() {
           </div>
 
           {/* Pricing & Availability */}
-          <div className="py-4 border-y border-[#D6E6F2] flex items-baseline justify-between gap-4">
-            <div className="flex items-baseline gap-2.5 font-mono tabular-nums">
+          <div className="py-4 border-y border-[#D6E6F2] flex flex-wrap items-baseline justify-between gap-2 sm:gap-4">
+            <div className="flex flex-wrap items-baseline gap-2.5 font-mono tabular-nums">
               <span className="text-2xl font-bold text-[#132235]">
                 {formatMoney(displayPrice, settings.currencySymbol)}
               </span>
@@ -317,7 +334,7 @@ export function ProductDetailPage() {
           {product.productType === 'variable' && product.variations.length > 0 && (
             <div className="space-y-2.5">
               <p className="text-xs font-semibold text-[#132235]">Select Configuration</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2.5">
                 {product.variations.map((v) => {
                   const label = Object.entries(v.attributes)
                     .map(([k, val]) => `${k}: ${val}`)
@@ -351,20 +368,22 @@ export function ProductDetailPage() {
 
           {/* Quantity & Primary Purchase Actions */}
           <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="inline-flex items-center border border-[#D6E6F2] bg-[#FFFFFF] rounded-xl h-11">
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <div className="inline-flex items-center border border-[#D6E6F2] bg-[#FFFFFF] rounded-xl h-11 shrink-0">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="px-3 text-slate-600 hover:text-[#132235] cursor-pointer"
+                  aria-label="Decrease quantity"
+                  className="px-2.5 sm:px-3 text-slate-600 hover:text-[#132235] cursor-pointer"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
-                <span className="px-3 text-sm font-mono font-semibold tabular-nums">{quantity}</span>
+                <span className="px-2.5 sm:px-3 text-sm font-mono font-semibold tabular-nums">{quantity}</span>
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(Math.max(1, activeStock), q + 1))}
-                  className="px-3 text-slate-600 hover:text-[#132235] cursor-pointer"
+                  aria-label="Increase quantity"
+                  className="px-2.5 sm:px-3 text-slate-600 hover:text-[#132235] cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -374,9 +393,9 @@ export function ProductDetailPage() {
                 type="button"
                 disabled={!isAvailable}
                 onClick={() => addToCart(product, quantity, selectedVariation, true)}
-                className="flex-1 h-11 px-5 rounded-xl bg-[#6EB8E1] hover:bg-[#5AA8D6] disabled:bg-[#D6E6F2]/60 disabled:text-slate-400 text-[#132235] text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="flex-1 min-w-0 h-11 px-3 sm:px-5 rounded-xl bg-[#6EB8E1] hover:bg-[#5AA8D6] disabled:bg-[#D6E6F2]/60 disabled:text-slate-400 text-[#132235] text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <ShoppingBag className="w-4 h-4" />
+                <ShoppingBag className="w-4 h-4 shrink-0" />
                 Add to Cart
               </button>
             </div>
@@ -385,9 +404,9 @@ export function ProductDetailPage() {
               type="button"
               disabled={!isAvailable}
               onClick={handleBuyNow}
-              className="w-full h-11 px-5 rounded-xl bg-[#C8ABE6] hover:bg-[#b895dd] disabled:bg-[#D6E6F2]/60 disabled:text-slate-400 text-[#132235] text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full min-h-11 py-2.5 px-4 sm:px-5 rounded-xl bg-[#C8ABE6] hover:bg-[#b895dd] disabled:bg-[#D6E6F2]/60 disabled:text-slate-400 text-[#132235] text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer text-center"
             >
-              <Zap className="w-4 h-4" />
+              <Zap className="w-4 h-4 shrink-0" />
               Buy Now — Express Checkout
             </button>
 
@@ -396,10 +415,10 @@ export function ProductDetailPage() {
               href={whatsAppInquiryUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full h-11 px-5 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              className="w-full min-h-11 py-2.5 px-4 sm:px-5 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-xs font-semibold inline-flex items-center justify-center gap-2 text-center transition-colors"
             >
-              <MessageCircle className="w-4 h-4" />
-              Order or Inquire via WhatsApp (Pre-Filled SKU &amp; Qty)
+              <MessageCircle className="w-4 h-4 shrink-0" />
+              <span>Order or Inquire via WhatsApp (Pre-Filled SKU &amp; Qty)</span>
             </a>
 
             <div className="flex items-center justify-between pt-2">
@@ -442,157 +461,217 @@ export function ProductDetailPage() {
         </div>
       </div>
 
-      {/* Tabbed Details: Description, Technical Specs, Shipping, Customer Reviews */}
-      <div className="border border-[#D6E6F2] rounded-2xl bg-[#FFFFFF] overflow-hidden">
-        <div className="flex flex-wrap border-b border-[#D6E6F2] bg-[#D6E6F2]/40 px-4 pt-3 gap-2">
-          {(
-            [
-              ['description', 'Overview & Craft'],
-              ['specs', `Specifications (${product.specifications.length})`],
-              ['shipping', 'Shipping & Returns'],
-              ['reviews', `Customer Reviews (${reviews.length})`],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setActiveTab(key)}
-              className={`px-4 py-2.5 text-xs font-semibold rounded-t-xl border-t border-x transition-colors cursor-pointer ${
-                activeTab === key
-                  ? 'bg-[#FFFFFF] text-[#1B6B99] border-[#D6E6F2] -mb-px'
-                  : 'border-transparent text-slate-600 hover:text-[#132235]'
+      {/* Accordion Details: Description, Technical Specs, Shipping, Customer Reviews */}
+      <div className="border border-[#D6E6F2] rounded-2xl bg-[#FFFFFF] overflow-hidden divide-y divide-[#D6E6F2]">
+        {/* Overview & Craft Accordion */}
+        <div>
+          <button
+            type="button"
+            onClick={() => toggleSection('description')}
+            aria-expanded={openSections.description}
+            className={`w-full flex items-center justify-between gap-4 px-4 sm:px-6 py-4 text-left transition-colors cursor-pointer ${
+              openSections.description ? 'bg-[#D6E6F2]/40 text-[#1B6B99]' : 'bg-[#FFFFFF] text-[#132235] hover:bg-[#D6E6F2]/25'
+            }`}
+          >
+            <span className="text-sm sm:text-base font-bold font-display">Overview &amp; Craft</span>
+            <ChevronDown
+              className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                openSections.description ? 'rotate-180 text-[#1B6B99]' : 'text-slate-500'
               }`}
-            >
-              {label}
-            </button>
-          ))}
+            />
+          </button>
+          {openSections.description && (
+            <div className="p-4 sm:p-6 lg:p-8 border-t border-[#D6E6F2]/70">
+              <div
+                className="verve-prose max-w-3xl"
+                dangerouslySetInnerHTML={{
+                  __html: product.description || `<p>${product.shortDescription}</p>`,
+                }}
+              />
+            </div>
+          )}
         </div>
 
-        <div className="p-6 sm:p-8">
-          {activeTab === 'description' && (
-            <div
-              className="verve-prose max-w-3xl"
-              dangerouslySetInnerHTML={{
-                __html: product.description || `<p>${product.shortDescription}</p>`,
-              }}
+        {/* Specifications Accordion */}
+        <div>
+          <button
+            type="button"
+            onClick={() => toggleSection('specs')}
+            aria-expanded={openSections.specs}
+            className={`w-full flex items-center justify-between gap-4 px-4 sm:px-6 py-4 text-left transition-colors cursor-pointer ${
+              openSections.specs ? 'bg-[#D6E6F2]/40 text-[#1B6B99]' : 'bg-[#FFFFFF] text-[#132235] hover:bg-[#D6E6F2]/25'
+            }`}
+          >
+            <span className="text-sm sm:text-base font-bold font-display">
+              Specifications ({product.specifications.length})
+            </span>
+            <ChevronDown
+              className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                openSections.specs ? 'rotate-180 text-[#1B6B99]' : 'text-slate-500'
+              }`}
             />
-          )}
-
-          {activeTab === 'specs' && (
-            <div className="max-w-2xl">
-              {product.specifications.length === 0 ? (
-                <p className="text-sm text-slate-500">Standard flagship specification applies.</p>
-              ) : (
-                <table className="w-full text-sm border-collapse">
-                  <tbody className="divide-y divide-slate-200">
-                    {product.specifications.map((sp, i) => (
-                      <tr key={i}>
-                        <th className="py-3 pr-6 text-left font-semibold text-slate-700 w-1/3">{sp.label}</th>
-                        <td className="py-3 text-slate-900">{sp.value}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-          )}
-
-          {activeTab === 'shipping' && (
-            <div className="max-w-2xl space-y-3 text-sm text-slate-700 leading-relaxed">
-              <p>{product.shippingInfo}</p>
-              <p>
-                Orders over <strong>$150</strong> qualify automatically for complimentary Standard Insured Courier shipping. Priority Air Express (1–2 business days) and International DHL Worldwide are selectable at checkout.
-              </p>
-              <p>
-                Every purchase includes 30-day hassle-free returns and exchanges via your Customer Portal.
-              </p>
-            </div>
-          )}
-
-          {activeTab === 'reviews' && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-              <div className="lg:col-span-7 space-y-5">
-                {reviews.length === 0 ? (
-                  <p className="text-sm text-slate-500">No reviews yet—be the first to share your experience.</p>
+          </button>
+          {openSections.specs && (
+            <div className="p-4 sm:p-6 lg:p-8 border-t border-[#D6E6F2]/70">
+              <div className="max-w-2xl overflow-x-auto">
+                {product.specifications.length === 0 ? (
+                  <p className="text-sm text-slate-500">Standard flagship specification applies.</p>
                 ) : (
-                  reviews.map((rev) => (
-                    <div key={rev.id} className="pb-5 border-b border-slate-100 last:border-none space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-slate-900">{rev.reviewer_name}</span>
-                          {Boolean(rev.is_verified) && (
-                            <span className="text-[11px] text-emerald-700 font-medium">· Verified Buyer</span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-0.5">
-                          {Array.from({ length: 5 }, (_, idx) => (
-                            <Star
-                              key={idx}
-                              className={`w-3.5 h-3.5 ${
-                                idx < rev.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-200'
-                              }`}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                      {rev.title && <p className="text-sm font-semibold text-slate-800">{rev.title}</p>}
-                      <p className="text-sm text-slate-600 leading-relaxed">{rev.comment}</p>
-                    </div>
-                  ))
+                  <table className="w-full text-xs sm:text-sm border-collapse">
+                    <tbody className="divide-y divide-slate-200">
+                      {product.specifications.map((sp, i) => (
+                        <tr key={i}>
+                          <th className="py-2.5 sm:py-3 pr-3 sm:pr-6 text-left font-semibold text-slate-700 w-2/5 sm:w-1/3 align-top">
+                            {sp.label}
+                          </th>
+                          <td className="py-2.5 sm:py-3 text-slate-900 align-top">{sp.value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 )}
               </div>
+            </div>
+          )}
+        </div>
 
-              <form
-                onSubmit={handleSubmitReview}
-                className="lg:col-span-5 bg-[#D6E6F2]/40 border border-[#D6E6F2] rounded-xl p-5 space-y-3"
-              >
-                <h3 className="font-display text-base font-bold text-[#132235]">Write a Customer Review</h3>
-                <input
-                  type="text"
-                  required
-                  value={revName || user?.fullName || ''}
-                  onChange={(e) => setRevName(e.target.value)}
-                  placeholder="Your Name"
-                  className="w-full px-3.5 py-2 text-xs bg-[#FFFFFF] border border-[#6EB8E1]/40 rounded-lg"
-                />
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="font-medium text-[#132235]">Rating:</span>
-                  {[5, 4, 3, 2, 1].map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => setRevRating(r)}
-                      className={`px-2.5 py-1 rounded-md font-mono cursor-pointer ${
-                        revRating === r ? 'bg-[#6EB8E1] text-[#132235] font-bold' : 'bg-[#FFFFFF] border border-[#D6E6F2]'
-                      }`}
-                    >
-                      {r}★
-                    </button>
-                  ))}
+        {/* Shipping & Returns Accordion */}
+        <div>
+          <button
+            type="button"
+            onClick={() => toggleSection('shipping')}
+            aria-expanded={openSections.shipping}
+            className={`w-full flex items-center justify-between gap-4 px-4 sm:px-6 py-4 text-left transition-colors cursor-pointer ${
+              openSections.shipping ? 'bg-[#D6E6F2]/40 text-[#1B6B99]' : 'bg-[#FFFFFF] text-[#132235] hover:bg-[#D6E6F2]/25'
+            }`}
+          >
+            <span className="text-sm sm:text-base font-bold font-display">Shipping &amp; Returns</span>
+            <ChevronDown
+              className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                openSections.shipping ? 'rotate-180 text-[#1B6B99]' : 'text-slate-500'
+              }`}
+            />
+          </button>
+          {openSections.shipping && (
+            <div className="p-4 sm:p-6 lg:p-8 border-t border-[#D6E6F2]/70">
+              <div className="max-w-2xl space-y-3 text-sm text-slate-700 leading-relaxed">
+                <p>{product.shippingInfo}</p>
+                <p>
+                  Orders over <strong>$150</strong> qualify automatically for complimentary Standard Insured Courier shipping. Priority Air Express (1–2 business days) and International DHL Worldwide are selectable at checkout.
+                </p>
+                <p>
+                  Every purchase includes 30-day hassle-free returns and exchanges via your Customer Portal.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Customer Reviews Accordion */}
+        <div id="pdp-accordion-reviews">
+          <button
+            type="button"
+            onClick={() => toggleSection('reviews')}
+            aria-expanded={openSections.reviews}
+            className={`w-full flex items-center justify-between gap-4 px-4 sm:px-6 py-4 text-left transition-colors cursor-pointer ${
+              openSections.reviews ? 'bg-[#D6E6F2]/40 text-[#1B6B99]' : 'bg-[#FFFFFF] text-[#132235] hover:bg-[#D6E6F2]/25'
+            }`}
+          >
+            <span className="text-sm sm:text-base font-bold font-display">
+              Customer Reviews ({reviews.length})
+            </span>
+            <ChevronDown
+              className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                openSections.reviews ? 'rotate-180 text-[#1B6B99]' : 'text-slate-500'
+              }`}
+            />
+          </button>
+          {openSections.reviews && (
+            <div className="p-4 sm:p-6 lg:p-8 border-t border-[#D6E6F2]/70">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+                <div className="lg:col-span-7 space-y-5">
+                  {reviews.length === 0 ? (
+                    <p className="text-sm text-slate-500">No reviews yet—be the first to share your experience.</p>
+                  ) : (
+                    reviews.map((rev) => (
+                      <div key={rev.id} className="pb-5 border-b border-slate-100 last:border-none space-y-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-semibold text-slate-900">{rev.reviewer_name}</span>
+                            {Boolean(rev.is_verified) && (
+                              <span className="text-[11px] text-emerald-700 font-medium">· Verified Buyer</span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-0.5">
+                            {Array.from({ length: 5 }, (_, idx) => (
+                              <Star
+                                key={idx}
+                                className={`w-3.5 h-3.5 ${
+                                  idx < rev.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-200'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                        {rev.title && <p className="text-sm font-semibold text-slate-800">{rev.title}</p>}
+                        <p className="text-sm text-slate-600 leading-relaxed">{rev.comment}</p>
+                      </div>
+                    ))
+                  )}
                 </div>
-                <input
-                  type="text"
-                  value={revTitle}
-                  onChange={(e) => setRevTitle(e.target.value)}
-                  placeholder="Review Headline"
-                  className="w-full px-3.5 py-2 text-xs bg-[#FFFFFF] border border-[#6EB8E1]/40 rounded-lg"
-                />
-                <textarea
-                  required
-                  rows={3}
-                  value={revComment}
-                  onChange={(e) => setRevComment(e.target.value)}
-                  placeholder="Share details on build quality, sizing, or daily experience..."
-                  className="w-full px-3.5 py-2 text-xs bg-[#FFFFFF] border border-[#6EB8E1]/40 rounded-lg"
-                />
-                <button
-                  type="submit"
-                  disabled={submittingReview}
-                  className="w-full py-2.5 text-xs font-bold bg-[#6EB8E1] hover:bg-[#C8ABE6] text-[#132235] rounded-lg cursor-pointer"
+
+                <form
+                  onSubmit={handleSubmitReview}
+                  className="lg:col-span-5 bg-[#D6E6F2]/40 border border-[#D6E6F2] rounded-xl p-4 sm:p-5 space-y-3"
                 >
-                  {submittingReview ? 'Submitting...' : 'Publish Review'}
-                </button>
-              </form>
+                  <h3 className="font-display text-base font-bold text-[#132235]">Write a Customer Review</h3>
+                  <input
+                    type="text"
+                    required
+                    value={revName || user?.fullName || ''}
+                    onChange={(e) => setRevName(e.target.value)}
+                    placeholder="Your Name"
+                    className="w-full px-3.5 py-2 text-xs bg-[#FFFFFF] border border-[#6EB8E1]/40 rounded-lg"
+                  />
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-medium text-[#132235]">Rating:</span>
+                    {[5, 4, 3, 2, 1].map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setRevRating(r)}
+                        className={`px-2.5 py-1 rounded-md font-mono cursor-pointer ${
+                          revRating === r ? 'bg-[#6EB8E1] text-[#132235] font-bold' : 'bg-[#FFFFFF] border border-[#D6E6F2]'
+                        }`}
+                      >
+                        {r}★
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="text"
+                    value={revTitle}
+                    onChange={(e) => setRevTitle(e.target.value)}
+                    placeholder="Review Headline"
+                    className="w-full px-3.5 py-2 text-xs bg-[#FFFFFF] border border-[#6EB8E1]/40 rounded-lg"
+                  />
+                  <textarea
+                    required
+                    rows={3}
+                    value={revComment}
+                    onChange={(e) => setRevComment(e.target.value)}
+                    placeholder="Share details on build quality, sizing, or daily experience..."
+                    className="w-full px-3.5 py-2 text-xs bg-[#FFFFFF] border border-[#6EB8E1]/40 rounded-lg"
+                  />
+                  <button
+                    type="submit"
+                    disabled={submittingReview}
+                    className="w-full py-2.5 text-xs font-bold bg-[#6EB8E1] hover:bg-[#C8ABE6] text-[#132235] rounded-lg cursor-pointer"
+                  >
+                    {submittingReview ? 'Submitting...' : 'Publish Review'}
+                  </button>
+                </form>
+              </div>
             </div>
           )}
         </div>
