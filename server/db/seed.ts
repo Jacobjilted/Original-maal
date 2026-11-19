@@ -948,54 +948,66 @@ function ensureToockiAdapterProduct(actors: { adminId: string | null; contentId:
     );
   };
 
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS _app_migrations (
+      key TEXT PRIMARY KEY,
+      applied_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+
+  const toockiMigKey = 'toocki_white_top_ports_v1';
   const existing = db
     .prepare(`SELECT id, og_image_url FROM products WHERE slug = 'toocki-fast-charge-adapter' LIMIT 1`)
     .get() as { id: string; og_image_url: string | null } | undefined;
 
   if (existing) {
-    const existingImages = db
-      .prepare(`SELECT url FROM product_images WHERE product_id = ? ORDER BY sort_order ASC`)
-      .all(existing.id) as Array<{ url: string }>;
-    const expectedUrls = [IMG.toockiAdapterMain, IMG.toockiAdapterPorts, IMG.toockiAdapterPouch];
-    const imagesMatch =
-      existingImages.length === expectedUrls.length &&
-      existingImages.every((row, idx) => row.url === expectedUrls[idx]);
+    const alreadyMigrated = db.prepare(`SELECT 1 FROM _app_migrations WHERE key = ?`).get(toockiMigKey);
+    if (!alreadyMigrated) {
+      const existingImages = db
+        .prepare(`SELECT url FROM product_images WHERE product_id = ? ORDER BY sort_order ASC`)
+        .all(existing.id) as Array<{ url: string }>;
+      const hasLegacyBrokenImage =
+        existingImages.some((row) => row.url.includes('toocki_adapter_')) ||
+        Boolean(existing.og_image_url && existing.og_image_url.includes('toocki_adapter_'));
 
-    if (existing.og_image_url !== IMG.toockiAdapterMain || !imagesMatch) {
-      db.prepare(
-        `UPDATE products
-         SET title = ?,
-             short_description = ?,
-             description = ?,
-             tags_json = ?,
-             specifications_json = ?,
-             seo_title = ?,
-             meta_description = ?,
-             og_image_url = ?,
-             updated_at = datetime('now')
-         WHERE id = ?`
-      ).run(
-        toockiTitle,
-        toockiShortDesc,
-        toockiDescription,
-        toockiTagsJson,
-        toockiSpecsJson,
-        toockiSeoTitle,
-        toockiMetaDesc,
-        IMG.toockiAdapterMain,
-        existing.id
-      );
+      if (hasLegacyBrokenImage) {
+        db.prepare(
+          `UPDATE products
+           SET title = ?,
+               short_description = ?,
+               description = ?,
+               tags_json = ?,
+               specifications_json = ?,
+               seo_title = ?,
+               meta_description = ?,
+               og_image_url = ?,
+               updated_at = datetime('now')
+           WHERE id = ?`
+        ).run(
+          toockiTitle,
+          toockiShortDesc,
+          toockiDescription,
+          toockiTagsJson,
+          toockiSpecsJson,
+          toockiSeoTitle,
+          toockiMetaDesc,
+          IMG.toockiAdapterMain,
+          existing.id
+        );
 
-      db.prepare(
-        `UPDATE product_reviews
-         SET title = 'Live 33W PD digital display & genuine sealed Toocki pouch',
-             comment = 'Received the white Toocki GaN 33W adapter in the sealed orange-and-white Toocki pouch via COD. Love seeing the live 33W PD LED wattage readout light up on the front while fast-charging my phone without any heat.'
-         WHERE product_id = ? AND reviewer_name = 'Kamran Sheikh — Verified Buyer'`
-      ).run(existing.id);
+        db.prepare(
+          `UPDATE product_reviews
+           SET title = 'Live 33W PD digital display & genuine sealed Toocki pouch',
+               comment = 'Received the white Toocki GaN 33W adapter in the sealed orange-and-white Toocki pouch via COD. Love seeing the live 33W PD LED wattage readout light up on the front while fast-charging my phone without any heat.'
+           WHERE product_id = ? AND reviewer_name = 'Kamran Sheikh — Verified Buyer'`
+        ).run(existing.id);
 
-      db.prepare(`DELETE FROM product_images WHERE product_id = ?`).run(existing.id);
-      db.prepare(`DELETE FROM media_library WHERE storage_path = 'merchant:toocki'`).run();
-      seedToockiImagesAndMedia(existing.id);
+        db.prepare(`DELETE FROM product_images WHERE product_id = ?`).run(existing.id);
+        db.prepare(`DELETE FROM media_library WHERE storage_path = 'merchant:toocki'`).run();
+        seedToockiImagesAndMedia(existing.id);
+      }
+
+      db.prepare(`INSERT OR IGNORE INTO _app_migrations (key) VALUES (?)`).run(toockiMigKey);
     }
     return;
   }

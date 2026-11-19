@@ -348,11 +348,14 @@ export function AdminProductsPage() {
   const [images, setImages] = useState<Array<{ url: string; altText: string; isFeatured: boolean }>>([]);
   const [specs, setSpecs] = useState<Array<{ label: string; value: string }>>([]);
   const [variations, setVariations] = useState<
-    Array<{ sku: string; attrKey: string; attrVal: string; regularPrice: string; salePrice: string; stockQuantity: string }>
+    Array<{ sku: string; attrKey: string; attrVal: string; regularPrice: string; salePrice: string; stockQuantity: string; imageUrl?: string }>
   >([]);
   const [seoTitle, setSeoTitle] = useState('');
   const [metaDescription, setMetaDescription] = useState('');
   const [uploadingImg, setUploadingImg] = useState(false);
+  const [showMediaPicker, setShowMediaPicker] = useState(false);
+  const [mediaLibraryItems, setMediaLibraryItems] = useState<Array<{ id: string; file_url: string; alt_text: string; file_name: string }>>([]);
+  const [loadingMediaPicker, setLoadingMediaPicker] = useState(false);
 
   const loadCatalog = useCallback(async () => {
     setLoading(true);
@@ -402,6 +405,7 @@ export function AdminProductsPage() {
     setVariations([]);
     setSeoTitle('');
     setMetaDescription('');
+    setShowMediaPicker(false);
     setEditorOpen(true);
   };
 
@@ -426,11 +430,12 @@ export function AdminProductsPage() {
     setIsBestSeller(p.isBestSeller);
     setIsNewArrival(p.isNewArrival);
     setIsTrending(p.isTrending);
+    const hasExplicitFeatured = p.images.some((im) => im.isFeatured);
     setImages(
-      p.images.map((im) => ({
+      p.images.map((im, idx) => ({
         url: im.url,
         altText: im.altText || p.title,
-        isFeatured: im.isFeatured,
+        isFeatured: hasExplicitFeatured ? im.isFeatured : idx === 0,
       }))
     );
     setSpecs(p.specifications.length ? p.specifications : []);
@@ -444,26 +449,61 @@ export function AdminProductsPage() {
           regularPrice: String(v.regularPrice),
           salePrice: v.salePrice !== null ? String(v.salePrice) : '',
           stockQuantity: String(v.stockQuantity),
+          imageUrl: v.imageUrl || '',
         };
       })
     );
     setSeoTitle(p.seoTitle || p.title);
     setMetaDescription(p.metaDescription || p.shortDescription);
+    setShowMediaPicker(false);
     setEditorOpen(true);
   };
 
-  const handleUploadProductImage = async (file: File) => {
+  const toggleMediaPicker = async () => {
+    const next = !showMediaPicker;
+    setShowMediaPicker(next);
+    if (next) {
+      setLoadingMediaPicker(true);
+      try {
+        const res = await apiFetch('/api/admin/media');
+        setMediaLibraryItems(res.media || []);
+      } catch (err: any) {
+        notify(err.message || 'Unable to load media library', 'error');
+      } finally {
+        setLoadingMediaPicker(false);
+      }
+    }
+  };
+
+  const handleUploadProductFiles = async (fileList: FileList) => {
+    const files = Array.from(fileList);
+    if (!files.length) return;
     setUploadingImg(true);
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append('altText', title || file.name);
-      const res = await apiFetch('/api/admin/media/upload', { method: 'POST', body: fd });
-      setImages((prev) => [
-        ...prev,
-        { url: res.media.file_url, altText: res.media.alt_text, isFeatured: prev.length === 0 },
-      ]);
-      notify('Product image uploaded', 'success');
+      const uploaded: Array<{ url: string; altText: string }> = [];
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('altText', title || file.name);
+        const res = await apiFetch('/api/admin/media/upload', { method: 'POST', body: fd });
+        uploaded.push({ url: res.media.file_url, altText: res.media.alt_text });
+      }
+      setImages((prev) => {
+        const hasFeatured = prev.some((im) => im.isFeatured);
+        return [
+          ...prev,
+          ...uploaded.map((u, idx) => ({
+            url: u.url,
+            altText: u.altText,
+            isFeatured: !hasFeatured && idx === 0,
+          })),
+        ];
+      });
+      notify(
+        uploaded.length > 1 ? `${uploaded.length} product images uploaded` : 'Product image uploaded',
+        'success',
+        'Click Save Product Changes to publish'
+      );
     } catch (err: any) {
       notify(err.message || 'Upload failed', 'error');
     } finally {
@@ -473,6 +513,10 @@ export function AdminProductsPage() {
 
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploadingImg) {
+      notify('Please wait for image uploads to finish', 'info');
+      return;
+    }
     try {
       const formattedVars = variations.map((v) => ({
         sku: v.sku,
@@ -480,6 +524,7 @@ export function AdminProductsPage() {
         regularPrice: Number(v.regularPrice || regularPrice),
         salePrice: v.salePrice ? Number(v.salePrice) : null,
         stockQuantity: Number(v.stockQuantity || 5),
+        imageUrl: v.imageUrl || '',
       }));
 
       const attrSummary =
@@ -491,6 +536,8 @@ export function AdminProductsPage() {
               },
             ]
           : [];
+
+      const featuredUrl = images.find((im) => im.isFeatured)?.url || images[0]?.url || '';
 
       const payload = {
         title,
@@ -521,6 +568,7 @@ export function AdminProductsPage() {
         variations: formattedVars,
         seoTitle: seoTitle || title,
         metaDescription: metaDescription || shortDescription,
+        ogImageUrl: featuredUrl,
       };
 
       if (editingId) {
@@ -1138,6 +1186,7 @@ export function AdminProductsPage() {
                           regularPrice,
                           salePrice,
                           stockQuantity: '12',
+                          imageUrl: images.find((im) => im.isFeatured)?.url || images[0]?.url || '',
                         },
                       ])
                     }
@@ -1207,18 +1256,86 @@ export function AdminProductsPage() {
 
             {/* Image Gallery Manager */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="text-xs font-semibold text-slate-700">Product Gallery &amp; Featured Image</label>
-                <label className="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg cursor-pointer">
-                  {uploadingImg ? 'Uploading...' : '+ Upload Image File'}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => e.target.files?.[0] && handleUploadProductImage(e.target.files[0])}
-                    className="hidden"
-                  />
-                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={toggleMediaPicker}
+                    className="px-3 py-1.5 text-xs font-semibold bg-[#D6E6F2]/55 hover:bg-[#D6E6F2] text-[#132235] rounded-lg cursor-pointer transition-colors"
+                  >
+                    {showMediaPicker ? 'Hide Media Library' : 'Pick from Media Library'}
+                  </button>
+                  <label className="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg cursor-pointer">
+                    {uploadingImg ? 'Uploading...' : '+ Upload Image File(s)'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      disabled={uploadingImg}
+                      onChange={(e) => {
+                        if (e.target.files?.length) {
+                          handleUploadProductFiles(e.target.files);
+                          e.target.value = '';
+                        }
+                      }}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
               </div>
+
+              {showMediaPicker && (
+                <div className="p-3 bg-[#D6E6F2]/25 border border-[#D6E6F2] rounded-xl space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold text-[#132235]">
+                      Click any library image to add it to this product
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowMediaPicker(false)}
+                      className="text-[11px] text-[#1B6B99] font-semibold cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  {loadingMediaPicker ? (
+                    <p className="text-xs text-[#132235]/60 py-3 text-center">Loading media library...</p>
+                  ) : mediaLibraryItems.length === 0 ? (
+                    <p className="text-xs text-[#132235]/60 py-3 text-center">
+                      No uploaded media files yet. Upload one using "+ Upload Image File(s)".
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-44 overflow-y-auto">
+                      {mediaLibraryItems.map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            setImages((prev) => {
+                              if (prev.some((im) => im.url === m.file_url)) return prev;
+                              const hasFeatured = prev.some((im) => im.isFeatured);
+                              return [
+                                ...prev,
+                                {
+                                  url: m.file_url,
+                                  altText: m.alt_text || title || m.file_name,
+                                  isFeatured: !hasFeatured,
+                                },
+                              ];
+                            });
+                            notify('Added image from Media Library', 'info');
+                          }}
+                          className="border border-[#D6E6F2] rounded-lg overflow-hidden bg-white hover:border-[#6EB8E1] transition-colors cursor-pointer text-left"
+                        >
+                          <SmartImage src={m.file_url} alt={m.alt_text || m.file_name} className="w-full h-14 object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -1228,7 +1345,14 @@ export function AdminProductsPage() {
                       e.preventDefault();
                       const val = (e.target as HTMLInputElement).value.trim();
                       if (val) {
-                        setImages((prev) => [...prev, { url: val, altText: title || 'Product image', isFeatured: prev.length === 0 }]);
+                        setImages((prev) => [
+                          ...prev,
+                          {
+                            url: val,
+                            altText: title || 'Product image',
+                            isFeatured: !prev.some((im) => im.isFeatured),
+                          },
+                        ]);
                         (e.target as HTMLInputElement).value = '';
                       }
                     }
@@ -1237,31 +1361,59 @@ export function AdminProductsPage() {
                 />
               </div>
               {images.length > 0 && (
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
-                  {images.map((img, idx) => (
-                    <div key={idx} className="relative border border-slate-200 rounded-xl overflow-hidden group">
-                      <SmartImage src={img.url} alt={img.altText} className="w-full h-20 object-cover" />
-                      <div className="p-1.5 flex items-center justify-between bg-white text-[10px]">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setImages((prev) => prev.map((it, i) => ({ ...it, isFeatured: i === idx })))
-                          }
-                          className={`font-semibold cursor-pointer ${img.isFeatured ? 'text-indigo-600' : 'text-slate-500'}`}
-                        >
-                          {img.isFeatured ? 'Featured' : 'Set Main'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setImages((prev) => prev.filter((_, i) => i !== idx))}
-                          className="text-rose-600 cursor-pointer"
-                        >
-                          ×
-                        </button>
+                <>
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
+                    {images.map((img, idx) => (
+                      <div
+                        key={`${img.url}-${idx}`}
+                        className={`relative border rounded-xl overflow-hidden group ${
+                          img.isFeatured ? 'border-[#1B6B99] ring-1 ring-[#6EB8E1]' : 'border-slate-200'
+                        }`}
+                      >
+                        <SmartImage src={img.url} alt={img.altText} className="w-full h-20 object-cover" />
+                        <div className="p-1.5 flex items-center justify-between bg-white text-[10px]">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setImages((prev) => {
+                                const picked = prev[idx];
+                                if (!picked) return prev;
+                                const rest = prev
+                                  .filter((_, i) => i !== idx)
+                                  .map((it) => ({ ...it, isFeatured: false }));
+                                return [{ ...picked, isFeatured: true }, ...rest];
+                              })
+                            }
+                            className={`font-semibold cursor-pointer ${
+                              img.isFeatured ? 'text-[#1B6B99]' : 'text-slate-500 hover:text-[#132235]'
+                            }`}
+                          >
+                            {img.isFeatured ? 'Featured' : 'Set Main'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setImages((prev) => {
+                                const next = prev.filter((_, i) => i !== idx);
+                                if (next.length > 0 && !next.some((it) => it.isFeatured)) {
+                                  next[0] = { ...next[0], isFeatured: true };
+                                }
+                                return next;
+                              })
+                            }
+                            className="text-rose-600 font-bold px-1 cursor-pointer"
+                            aria-label="Remove product image"
+                          >
+                            ×
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                  <p className="text-[11px] text-[#132235]/60">
+                    Click <strong>Save Product Changes</strong> below after updating or reordering gallery images.
+                  </p>
+                </>
               )}
             </div>
 
@@ -1398,7 +1550,7 @@ export function AdminProductsPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-[#D6E6F2]">
+            <div className="sticky bottom-0 bg-[#FFFFFF] flex justify-end gap-3 pt-4 pb-2 border-t border-[#D6E6F2] z-10">
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
@@ -1408,9 +1560,10 @@ export function AdminProductsPage() {
               </button>
               <button
                 type="submit"
-                className="px-6 py-2.5 text-xs font-bold bg-[#6EB8E1] hover:bg-[#C8ABE6] text-[#132235] rounded-xl transition-colors cursor-pointer"
+                disabled={uploadingImg}
+                className="px-6 py-2.5 text-xs font-bold bg-[#6EB8E1] hover:bg-[#C8ABE6] disabled:opacity-60 text-[#132235] rounded-xl transition-colors cursor-pointer"
               >
-                {editingId ? 'Save Product Changes' : 'Publish Product'}
+                {uploadingImg ? 'Uploading Image...' : editingId ? 'Save Product Changes' : 'Publish Product'}
               </button>
             </div>
           </form>

@@ -36,6 +36,20 @@ export const supabaseAdmin: SupabaseClient | null = isValidSupabaseUrl
 
 export const SUPABASE_STORAGE_BUCKET = process.env.SUPABASE_STORAGE_BUCKET || 'store-media';
 
+let bucketChecked = false;
+async function ensureSupabaseBucketExists(): Promise<void> {
+  if (!supabaseAdmin || bucketChecked) return;
+  try {
+    const { data: existing } = await supabaseAdmin.storage.getBucket(SUPABASE_STORAGE_BUCKET);
+    if (!existing) {
+      await supabaseAdmin.storage.createBucket(SUPABASE_STORAGE_BUCKET, { public: true });
+    }
+    bucketChecked = true;
+  } catch {
+    // Non-fatal: upload attempt below will still run or fall back cleanly
+  }
+}
+
 export async function uploadBufferToStorage(
   fileName: string,
   buffer: Buffer,
@@ -46,6 +60,7 @@ export async function uploadBufferToStorage(
 
   if (supabaseAdmin) {
     try {
+      await ensureSupabaseBucketExists();
       const storagePath = `uploads/${uniqueName}`;
       const { error } = await supabaseAdmin.storage
         .from(SUPABASE_STORAGE_BUCKET)
@@ -64,6 +79,20 @@ export async function uploadBufferToStorage(
 
   const localPath = path.join(uploadsDir, uniqueName);
   fs.writeFileSync(localPath, buffer);
+
+  // Persist binary payload in media_blobs (<= 6MB) so DB sync / restarts can rehydrate /uploads/<uniqueName>
+  if (buffer.length <= 6 * 1024 * 1024) {
+    try {
+      const blobId = `blob_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      db.prepare(
+        `INSERT OR REPLACE INTO media_blobs (id, file_name, mime_type, data_base64)
+         VALUES (?, ?, ?, ?)`
+      ).run(blobId, uniqueName, mimeType, buffer.toString('base64'));
+    } catch (err) {
+      console.error('Media blob persistence warning:', err);
+    }
+  }
+
   return {
     fileUrl: `/uploads/${uniqueName}`,
     storagePath: `local:${uniqueName}`,
@@ -445,6 +474,14 @@ export function initializeDatabaseSchema(): void {
       alt_text TEXT NOT NULL DEFAULT '',
       caption TEXT NOT NULL DEFAULT '',
       uploaded_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS media_blobs (
+      id TEXT PRIMARY KEY,
+      file_name TEXT NOT NULL UNIQUE,
+      mime_type TEXT NOT NULL DEFAULT 'image/jpeg',
+      data_base64 TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 

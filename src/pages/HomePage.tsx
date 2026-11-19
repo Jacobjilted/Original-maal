@@ -221,8 +221,31 @@ export function HomePage() {
   }, [isHeroPaused, prefersReducedMotion, goToNextSlide]);
 
   const activeSlide = HERO_SLIDES[activeSlideIndex];
+  const nextSlide = HERO_SLIDES[(activeSlideIndex + 1) % HERO_SLIDES.length];
   const activeHeroProduct =
     allProducts.find((p) => p.slug === activeSlide.slug) || allProducts[activeSlideIndex] || allProducts[0];
+  const nextHeroProduct = allProducts.find((p) => p.slug === nextSlide.slug);
+  const firstHeroProduct = allProducts.find((p) => p.slug === HERO_SLIDES[0].slug) || allProducts[0];
+
+  const heroPrimaryImg = activeHeroProduct?.featuredImage || activeSlide.primaryImage;
+  const heroPrimaryAlt =
+    activeHeroProduct?.images?.find((im) => im.url === heroPrimaryImg)?.altText ||
+    activeHeroProduct?.title ||
+    activeSlide.primaryAlt;
+
+  const secondaryGalleryImage = activeHeroProduct?.images?.find((im) => im.url && im.url !== heroPrimaryImg);
+  const isDualAngleSlide =
+    activeSlide.slug === 'toocki-fast-charge-adapter' ||
+    activeSlide.slug === 'original-wireless-bluetooth-headphones';
+
+  const heroSecondaryImg = isDualAngleSlide
+    ? secondaryGalleryImage?.url || (activeHeroProduct ? heroPrimaryImg : activeSlide.secondaryImage)
+    : nextHeroProduct?.featuredImage || activeSlide.secondaryImage;
+  const heroSecondaryAlt = isDualAngleSlide
+    ? secondaryGalleryImage?.altText || heroPrimaryAlt
+    : nextHeroProduct?.title || activeSlide.secondaryAlt;
+
+  const heroOgImage = firstHeroProduct?.featuredImage || HERO_SLIDES[0].primaryImage;
   const heroProductUrl = activeHeroProduct ? `/product/${activeHeroProduct.slug}` : `/product/${activeSlide.slug}`;
   const heroDisplayTitle = activeHeroProduct ? activeHeroProduct.title : activeSlide.fallbackTitle;
   const heroDisplayPrice = activeHeroProduct ? activeHeroProduct.effectivePrice : activeSlide.fallbackPrice;
@@ -261,7 +284,7 @@ export function HomePage() {
       <SEOHead
         title={`${settings.storeName} — Original AirPods, Wireless Audio & Fast-Charging Store`}
         description={settings.tagline}
-        ogImage={HERO_SLIDES[0].primaryImage}
+        ogImage={heroOgImage}
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'Organization',
@@ -380,7 +403,7 @@ export function HomePage() {
                 <div className="col-span-8 sm:col-span-7 relative rounded-2xl sm:rounded-[2rem] border-[1.5px] border-[#132235]/80 overflow-hidden bg-[#D6E6F2] aspect-[3/4] shadow-xs">
                   <AnimatePresence mode="wait">
                     <motion.div
-                      key={activeSlide.primaryImage}
+                      key={heroPrimaryImg}
                       initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 1.03 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
@@ -389,8 +412,8 @@ export function HomePage() {
                     >
                       <Link to={heroProductUrl} className="block w-full h-full group">
                         <SmartImage
-                          src={activeSlide.primaryImage}
-                          alt={activeSlide.primaryAlt}
+                          src={heroPrimaryImg}
+                          alt={heroPrimaryAlt}
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                       </Link>
@@ -407,7 +430,7 @@ export function HomePage() {
                 >
                   <AnimatePresence mode="wait">
                     <motion.div
-                      key={activeSlide.secondaryImage}
+                      key={heroSecondaryImg}
                       initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: 14 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
@@ -415,8 +438,8 @@ export function HomePage() {
                       className="w-full h-full"
                     >
                       <SmartImage
-                        src={activeSlide.secondaryImage}
-                        alt={activeSlide.secondaryAlt}
+                        src={heroSecondaryImg}
+                        alt={heroSecondaryAlt}
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                       />
                     </motion.div>

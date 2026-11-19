@@ -32,6 +32,7 @@ export const ORDERED_TABLES = [
   'posts',
   'pages',
   'media_library',
+  'media_blobs',
   'customer_tickets',
   'ticket_messages',
   'notifications',
@@ -432,6 +433,14 @@ const POSTGRES_SCHEMA_DDL = `
     alt_text TEXT NOT NULL DEFAULT '',
     caption TEXT NOT NULL DEFAULT '',
     uploaded_by TEXT REFERENCES public.users(id) ON DELETE SET NULL,
+    created_at TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+  );
+
+  CREATE TABLE IF NOT EXISTS public.media_blobs (
+    id TEXT PRIMARY KEY,
+    file_name TEXT NOT NULL UNIQUE,
+    mime_type TEXT NOT NULL DEFAULT 'image/jpeg',
+    data_base64 TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
   );
 

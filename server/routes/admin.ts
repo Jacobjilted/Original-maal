@@ -1,6 +1,8 @@
 import { Router } from 'express';
+import fs from 'fs';
+import path from 'path';
 import multer from 'multer';
-import { db, uploadBufferToStorage } from '../db/database.ts';
+import { db, uploadBufferToStorage, uploadsDir } from '../db/database.ts';
 import { type AuthRequest, requireAdmin, requirePermission } from '../middleware/auth.ts';
 import { dispatchNotification, getStoreSettingsFormatted } from '../services/integrations.ts';
 import { newId, recordAuditLog, safeJsonParse, slugify } from '../utils/security.ts';
@@ -205,13 +207,21 @@ adminRouter.post('/products', requirePermission('catalog', 'canCreate'), (req: A
         String(b.ogImageUrl || '')
       );
 
-      const images: Array<{ url: string; altText?: string; isFeatured?: boolean }> = Array.isArray(b.images) ? b.images : [];
+      const rawImages: Array<{ url: string; altText?: string; isFeatured?: boolean }> = Array.isArray(b.images) ? b.images : [];
+      const images = rawImages.filter((img) => img && String(img.url || '').trim());
+      const explicitFeaturedIdx = images.findIndex((img) => Boolean(img.isFeatured));
+      const resolvedFeaturedIdx = explicitFeaturedIdx >= 0 ? explicitFeaturedIdx : 0;
+      const primaryImgUrl = images[resolvedFeaturedIdx]?.url || '';
+
+      db.prepare(
+        `UPDATE products SET og_image_url = COALESCE(NULLIF(og_image_url, ''), ?) WHERE id = ?`
+      ).run(primaryImgUrl, id);
+
       images.forEach((img, idx) => {
-        if (!img.url) return;
         db.prepare(
           `INSERT INTO product_images (id, product_id, url, alt_text, is_featured, sort_order)
            VALUES (?, ?, ?, ?, ?, ?)`
-        ).run(newId(), id, img.url, img.altText || title, idx === 0 || img.isFeatured ? 1 : 0, idx);
+        ).run(newId(), id, img.url, img.altText || title, idx === resolvedFeaturedIdx ? 1 : 0, idx);
       });
 
       if (productType === 'variable' && Array.isArray(b.variations) && b.variations.length > 0) {
@@ -230,7 +240,7 @@ adminRouter.post('/products', requirePermission('catalog', 'canCreate'), (req: A
             Number(v.regularPrice ?? regularPrice),
             v.salePrice !== '' && v.salePrice !== null && v.salePrice !== undefined ? Number(v.salePrice) : null,
             varStock,
-            String(v.imageUrl || images[0]?.url || '')
+            String(v.imageUrl || primaryImgUrl || '')
           );
 
           const invId = newId();
@@ -297,6 +307,21 @@ adminRouter.put('/products/:id', requirePermission('catalog', 'canEdit'), (req: 
     const salePrice = b.salePrice !== '' && b.salePrice !== null && b.salePrice !== undefined ? Number(b.salePrice) : null;
     const lowStockThreshold = Math.max(0, Math.round(Number(b.lowStockThreshold ?? 5)));
 
+    const hasImagesUpdate = Array.isArray(b.images);
+    const validImages: Array<{ url: string; altText?: string; isFeatured?: boolean }> = hasImagesUpdate
+      ? b.images.filter((img: any) => img && String(img.url || '').trim())
+      : [];
+    const explicitFeaturedIdx = validImages.findIndex((img) => Boolean(img.isFeatured));
+    const resolvedFeaturedIdx = explicitFeaturedIdx >= 0 ? explicitFeaturedIdx : 0;
+    const primaryImgUrl = validImages[resolvedFeaturedIdx]?.url || '';
+    const validUrlSet = new Set(validImages.map((img) => String(img.url)));
+
+    let nextOgImageUrl =
+      b.ogImageUrl !== undefined ? String(b.ogImageUrl) : String(existing.og_image_url || '');
+    if (hasImagesUpdate && validImages.length > 0 && (!nextOgImageUrl || !validUrlSet.has(nextOgImageUrl))) {
+      nextOgImageUrl = primaryImgUrl;
+    }
+
     const tx = db.transaction(() => {
       db.prepare(
         `UPDATE products SET
@@ -334,18 +359,17 @@ adminRouter.put('/products/:id', requirePermission('catalog', 'canEdit'), (req: 
         String(b.seoTitle ?? existing.seo_title),
         String(b.metaDescription ?? existing.meta_description),
         String(b.canonicalUrl ?? existing.canonical_url),
-        String(b.ogImageUrl ?? existing.og_image_url),
+        nextOgImageUrl,
         id
       );
 
-      if (Array.isArray(b.images)) {
+      if (hasImagesUpdate) {
         db.prepare(`DELETE FROM product_images WHERE product_id = ?`).run(id);
-        b.images.forEach((img: any, idx: number) => {
-          if (!img.url) return;
+        validImages.forEach((img, idx) => {
           db.prepare(
             `INSERT INTO product_images (id, product_id, url, alt_text, is_featured, sort_order)
              VALUES (?, ?, ?, ?, ?, ?)`
-          ).run(newId(), id, img.url, img.altText || title, idx === 0 || img.isFeatured ? 1 : 0, idx);
+          ).run(newId(), id, img.url, img.altText || title, idx === resolvedFeaturedIdx ? 1 : 0, idx);
         });
       }
 
@@ -378,12 +402,28 @@ adminRouter.put('/products/:id', requirePermission('catalog', 'canEdit'), (req: 
       }
 
       if (productType === 'variable' && Array.isArray(b.variations)) {
+        const effectivePrimaryImg = hasImagesUpdate
+          ? primaryImgUrl
+          : String(
+              (
+                db
+                  .prepare(
+                    `SELECT url FROM product_images WHERE product_id = ? ORDER BY is_featured DESC, sort_order ASC LIMIT 1`
+                  )
+                  .get(id) as any
+              )?.url || ''
+            );
         db.prepare(`DELETE FROM inventory WHERE product_id = ?`).run(id);
         db.prepare(`DELETE FROM product_variations WHERE product_id = ?`).run(id);
         for (const v of b.variations) {
           const varId = newId();
           const varSku = String(v.sku || `${sku}-${Math.floor(100 + Math.random() * 900)}`).toUpperCase();
           const varStock = Math.max(0, Math.round(Number(v.stockQuantity ?? 5)));
+          const rawVarImg = String(v.imageUrl || '');
+          const varImgUrl =
+            rawVarImg && (!hasImagesUpdate || validImages.length === 0 || validUrlSet.has(rawVarImg))
+              ? rawVarImg
+              : effectivePrimaryImg;
           db.prepare(
             `INSERT INTO product_variations (id, product_id, sku, attributes_json, regular_price, sale_price, stock_quantity, image_url, is_active)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`
@@ -395,7 +435,7 @@ adminRouter.put('/products/:id', requirePermission('catalog', 'canEdit'), (req: 
             Number(v.regularPrice ?? regularPrice),
             v.salePrice !== '' && v.salePrice !== null && v.salePrice !== undefined ? Number(v.salePrice) : null,
             varStock,
-            String(v.imageUrl || '')
+            varImgUrl
           );
           const invId = newId();
           db.prepare(
@@ -1535,7 +1575,22 @@ adminRouter.post('/media/upload', requireAdmin, upload.single('file'), async (re
 });
 
 adminRouter.delete('/media/:id', requirePermission('cms', 'canDelete'), (req, res) => {
+  const mediaRow = db.prepare(`SELECT storage_path FROM media_library WHERE id = ?`).get(req.params.id) as
+    | { storage_path?: string }
+    | undefined;
   db.prepare(`DELETE FROM media_library WHERE id = ?`).run(req.params.id);
+  if (mediaRow?.storage_path?.startsWith('local:')) {
+    const fileName = path.basename(mediaRow.storage_path.slice('local:'.length));
+    db.prepare(`DELETE FROM media_blobs WHERE file_name = ?`).run(fileName);
+    const localFile = path.join(uploadsDir, fileName);
+    if (fs.existsSync(localFile)) {
+      try {
+        fs.unlinkSync(localFile);
+      } catch {
+        // Ignore filesystem unlink errors
+      }
+    }
+  }
   res.json({ ok: true });
 });
 

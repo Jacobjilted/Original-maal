@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { db, initializeDatabaseSchema, uploadsDir } from './server/db/database.ts';
 import { seedInitialDatabase } from './server/db/seed.ts';
@@ -41,6 +42,28 @@ async function bootstrapServer() {
   // Serve generated studio photography & uploaded media reliably in both dev and production
   app.use('/src/assets/images', express.static(path.join(process.cwd(), 'src/assets/images')));
   app.use('/uploads', express.static(uploadsDir));
+  app.get('/uploads/:fileName', async (req, res, next) => {
+    try {
+      await dbReady;
+      const safeName = path.basename(req.params.fileName || '');
+      if (!safeName) return next();
+      const row = db
+        .prepare(`SELECT mime_type, data_base64 FROM media_blobs WHERE file_name = ? LIMIT 1`)
+        .get(safeName) as { mime_type: string; data_base64: string } | undefined;
+      if (!row) return next();
+      const buf = Buffer.from(row.data_base64, 'base64');
+      try {
+        fs.writeFileSync(path.join(uploadsDir, safeName), buf);
+      } catch {
+        // Non-fatal if read-only fs
+      }
+      res.setHeader('Content-Type', row.mime_type || 'application/octet-stream');
+      res.setHeader('Cache-Control', 'public, max-age=31536000');
+      res.send(buf);
+    } catch {
+      next();
+    }
+  });
 
   // Dynamic SEO: robots.txt & XML Sitemap connected directly to live database records
   app.get('/robots.txt', async (_req, res) => {
